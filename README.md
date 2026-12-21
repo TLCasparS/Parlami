@@ -1,0 +1,38 @@
+# Parlami
+
+A speaking partner for practising Italian and French (*Parlami* / *Parle-moi*). You answer the tutor's questions out loud, see exactly what you said, unedited, and get corrections plus suggestions for sounding more natural.
+
+## What it does
+
+- **Free speaking with a verbatim transcript.** Recording runs until you stop it, even through long pauses. The transcript isn't silently corrected, so your mistakes stay visible.
+- **Corrections and natural phrasing.** Errors and unnatural phrasing are highlighted, each with the fix, the rule and the language it probably carried over from. Then you see your whole answer the way a native would say it.
+- **Mistake patterns.** Recurring mistakes are grouped by the rule behind them, with error rates over time. "Practise this" steers the next questions toward a pattern.
+- **Words you talk around.** When you describe a word instead of naming it, the app suggests the precise word and tracks it until you use it naturally.
+- **Lessons.** A short scene with new vocabulary and structures, then a conversation that ticks items off as you use them.
+- **Vocabulary tracker.** Every word you use correctly is counted. Misused words are tracked separately. You can explore alternatives for any word and check your coverage of a topic.
+- **Anki export.** Cards from your real mistakes, practice sentences for your weak patterns, missing words and lesson vocabulary.
+- **Text-to-speech** for the tutor's questions and the corrected sentences.
+
+## Versions
+
+| Path | For |
+|---|---|
+| `index.html` | Italian and French, explanations in English, German or Spanish |
+| `para-hispanohablantes/index.html` | Italian for native Spanish speakers, with the interface and explanations in Spanish |
+
+## How it runs
+
+Each version is a single self-contained HTML page built as a **Claude artifact**. Speech recognition, the tutor's voice, Claude's feedback, saved progress and file downloads come from the artifact runtime through `window.claude.use(...)` (`dictation`, `tts`, `sample`, `db`, `user`, `downloads`).
+
+So the page works when published as an artifact on claude.ai. Opened as a plain file or hosted elsewhere (for example GitHub Pages), it loads and you can type, but you get no feedback, no voice input and no saved history.
+
+To run it under your own Claude account, upload the HTML file to Claude and ask it to publish the page as an artifact with these capabilities: `sample`, `tts`, `dictation`, `db`, `user`, `downloads`.
+
+## Ideas for a standalone version
+
+To run outside claude.ai (desktop .exe or Android), replace the runtime capabilities:
+
+- `sample` → Anthropic API
+- `dictation` → local Whisper or a CTC model without a language model, which keeps grammar errors in the transcript
+- `tts` → system voices
+- `db` → local storage
