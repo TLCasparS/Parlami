@@ -391,17 +391,59 @@ body[data-view="words"] .app{display:none}
 @media (max-width:1000px){ .wv-head{grid-template-columns:auto 1fr} .wv-chart{grid-column:1/-1} .wv-tiles{grid-template-columns:repeat(3,minmax(0,1fr))} }
 @media (max-width:900px){ .wv-body{grid-template-columns:1fr} .wv-detail{position:static;max-height:none} .wv-inner{padding:16px} }
 @media (max-width:600px){ .wv-head{grid-template-columns:1fr} .wv-tiles{grid-template-columns:repeat(2,minmax(0,1fr))} .bignum span{font-size:3.2rem} }
+/* review view */
+.review{display:none;flex:1;min-height:0;overflow-y:auto;background:var(--paper)}
+body[data-view="review"] .review{display:block}
+body[data-view="review"] .app{display:none}
+#rvBox{max-width:620px;margin:0 auto;padding:22px 20px 40px;display:flex;flex-direction:column;gap:14px}
+.rvbadge{font-size:.72rem;font-weight:600;font-variant-numeric:tabular-nums;background:var(--accent-soft);color:var(--ink);border-radius:999px;padding:0 7px}
+.rvbadge[hidden]{display:none}
+.rvtop{display:flex;align-items:center;gap:12px;font-size:.85rem;color:var(--muted)}
+.rvbar{flex:1;height:5px;border-radius:3px;background:var(--line);overflow:hidden}
+.rvbar i{display:block;height:100%;background:var(--accent)}
+.rvcard{padding:18px 20px;min-height:220px}
+.rvcard .kind{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);font-weight:600;display:block;margin-bottom:8px}
+.rvface{font-size:1.2rem;line-height:1.5;overflow-wrap:anywhere}
+.rvface small{font-size:.88rem;color:var(--muted)}
+.rvface u{text-decoration-color:var(--err);text-decoration-thickness:2px;text-underline-offset:3px}
+.rvback{border-top:1px solid var(--line);margin-top:16px;padding-top:16px}
+.rvback .say{width:40px;height:40px;vertical-align:middle}
+.rvtip{margin:0;text-align:center;font-size:.88rem;color:var(--muted)}
+.rvshow{min-height:52px;justify-content:center}
+.rvgrade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rvgrade .btn{flex-direction:column;gap:0;min-height:56px;justify-content:center}
+.rvgrade small{font-size:.76rem;opacity:.85}
+.rvend{padding:22px}
+.rvend h2{font-family:var(--display);font-weight:400;font-size:1.7rem;margin:0 0 6px}
+.rvend p{margin:0 0 14px;color:var(--muted)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:10px;font-size:.9rem;z-index:30;max-width:calc(100% - 32px)}
 .toast[hidden]{display:none}
 
 @media (max-width: 900px){
-  .app{grid-template-columns:1fr}
+  .app{grid-template-columns:minmax(0,1fr)}
+  .convo,textarea#input{min-width:0}
   #view-patterns{display:inline-flex}
   body[data-view="convo"] .rail{display:none}
   body[data-view="patterns"] .convo{display:none}
   .convo{border-right:0}
   header{padding:10px 16px}
   .toolbar,.thread,.composer{padding-left:16px;padding-right:16px}
+}
+@media (max-width: 600px){
+  header{gap:8px 10px}
+  .brand > span:last-child{display:none}
+  .viewtabs{order:3;width:100%}
+  .viewtabs button{flex:1;justify-content:center;padding:8px 4px;font-size:.88rem}
+  .seg:not(.viewtabs) button{font-size:0;gap:0;padding:9px 12px} /* flags only; the name stays for screen readers */
+  .toolbar{gap:8px}
+  .toolbar .spacer{display:none}
+  .toolbar #topic{max-width:150px}
+  .toolbar .btn{padding:6px 8px;font-size:.88rem}
+  .row{gap:8px}
+  .wv-head,.wv-body{grid-template-columns:minmax(0,1fr)}
+  .topic .trow{flex-wrap:wrap}
+  .topic input,.wv-controls input{min-width:0}
+  .topic .trow input{flex-basis:100%}
 }
 @media (prefers-reduced-motion: reduce){
   *{animation:none !important}
@@ -419,6 +461,7 @@ body[data-view="words"] .app{display:none}
     <button id="view-convo" aria-pressed="true">Hablar</button>
     <button id="view-patterns" aria-pressed="false">Progreso</button>
     <button id="view-words" aria-pressed="false">Palabras</button>
+    <button id="view-review" aria-pressed="false">Repasar <span class="rvbadge" id="rvBadge" hidden></span></button>
   </div>
   <button class="btn" id="settingsBtn" aria-expanded="false" aria-controls="settings">Ajustes</button>
 </header>
@@ -532,6 +575,7 @@ body[data-view="words"] .app{display:none}
     </div>
   </div>
 </section>
+<section class="review" id="reviewView" aria-label="Repaso"><div id="rvBox"></div></section>
 <div class="modal" id="exportModal" hidden>
   <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="exTitle">
     <div class="dhead">
@@ -639,7 +683,7 @@ const saved = lsGet('parlamies-settings') || {};
 const S = Object.assign({ lang:'it', level:'B1', expl:'Spanish', strict:'both', topic:'Conversación libre', topicCustom:'', voice:'buttery', rate:0.95, autoSpeak:true, autoSend:true }, saved);
 S.lang = 'it';
 const SESSION_START = now();
-const data = { it:{ convo:[], stats:emptyStats(), lessons:emptyLessons(), vocab:emptyVocab() }, es:{ convo:[], stats:emptyStats(), lessons:emptyLessons(), vocab:emptyVocab() } };
+const data = { it:{ convo:[], stats:emptyStats(), lessons:emptyLessons(), vocab:emptyVocab(), review:emptyReview() }, es:{ convo:[], stats:emptyStats(), lessons:emptyLessons(), vocab:emptyVocab(), review:emptyReview() } };
 let focus = null, busy = false, busyLabel = '', pendingIdx = null;
 let sample = null, tts = null, dict = null, db = null, uid = null, downloads = null, capsDone = false;
 let listening = false, partial = '', micDenied = false, ttsOff = false, spokeThis = false;
@@ -679,6 +723,8 @@ function loadLocal(lang){
   if (s && s.patterns) data[lang].stats = Object.assign(emptyStats(), s);
   const vv = lsGet('parlamies-vocab-' + lang);
   if (vv && vv.w) data[lang].vocab = Object.assign(emptyVocab(), vv);
+  const rv = lsGet('parlamies-review-' + lang);
+  if (rv && rv.c) data[lang].review = Object.assign(emptyReview(), rv);
   const l = lsGet('parlamies-lessons-' + lang);
   if (l && Array.isArray(l.items)) data[lang].lessons = Object.assign(emptyLessons(), l);
 }
@@ -686,9 +732,11 @@ async function loadRemote(lang){
   if (!db || !uid) return;
   const timeout = new Promise(r => setTimeout(() => r('timeout'), 10000));
   try{
-    const res = await Promise.race([Promise.all([docRef('convo-' + lang).get(), docRef('stats-' + lang).get(), docRef('lessons-' + lang).get(), docRef('vocab-' + lang).get()]), timeout]);
+    const res = await Promise.race([Promise.all([docRef('convo-' + lang).get(), docRef('stats-' + lang).get(), docRef('lessons-' + lang).get(), docRef('vocab-' + lang).get(), docRef('review-' + lang).get()]), timeout]);
     if (res === 'timeout'){ toast('Aún no se puede acceder a tu historial guardado. Se muestra la copia de este navegador.'); return; }
-    const [cs, ss, ls, vs] = res;
+    const [cs, ss, ls, vs, rs] = res;
+    if (rs.exists){ data[lang].review = mergeReview(data[lang].review, clone(rs.data())); lsSet('parlamies-review-' + lang, data[lang].review); }
+    else if (Object.keys(data[lang].review.c).length) saveReview(lang);
     if (busy) return; // don't clobber a turn in progress
     if (cs.exists){ const v = clone(cs.data()); if (Array.isArray(v.turns)) data[lang].convo = v.turns.filter(t => !t.pending); }
     else if (data[lang].convo.length) saveConvo(lang);
@@ -1475,7 +1523,7 @@ function renderGoals(){
   box.innerHTML = `<div class="ghead"><span><b>Usa de la lección</b> · ${n} de ${items.length}</span><button class="btn ghost" id="lessonEnd">Terminar lección</button></div>
     <div class="gchips">${items.map(i => `<span class="gchip ${used[i.id] ? 'used' : ''} ${i.kind}" title="${esc(i.hint)}" lang="${i.kind === 'word' ? S.lang : ''}">${used[i.id] ? '✓ ' : ''}${esc(i.label)}</span>`).join('')}</div>`;
 }
-function renderAll(){ renderControls(); renderThread(); renderRail(); if (document.body.dataset.view === 'words') renderWords(); }
+function renderAll(){ renderControls(); renderThread(); renderRail(); if (document.body.dataset.view === 'words') renderWords(); if (document.body.dataset.view === 'review') renderReview(); else renderReviewBadge(); }
 
 // ---------- input ----------
 function autoGrow(){ const t = $('#input'); t.style.height = 'auto'; t.style.height = Math.min(180, t.scrollHeight) + 'px'; }
@@ -1541,8 +1589,9 @@ $('#lang-it').addEventListener('click', () => setLang('it'));
 $('#lang-es').addEventListener('click', () => setLang('es'));
 function setView(v){
   document.body.dataset.view = v;
-  ['convo','patterns','words'].forEach(x => $('#view-' + x).setAttribute('aria-pressed', v === x));
+  ['convo','patterns','words','review'].forEach(x => $('#view-' + x).setAttribute('aria-pressed', v === x));
   if (v === 'words') renderWords();
+  if (v === 'review') renderReview(true); else renderReviewBadge();
 }
 $('#view-convo').addEventListener('click', () => setView('convo'));
 $('#view-patterns').addEventListener('click', () => setView('patterns'));
@@ -1748,10 +1797,12 @@ function markOnce(text, span, html){
   const i = text.toLowerCase().indexOf(String(span).toLowerCase());
   return i < 0 ? null : esc(text.slice(0, i)) + html + esc(text.slice(i + span.length));
 }
+function replaceOnce(text, span, by){ const i = String(text).toLowerCase().indexOf(String(span).toLowerCase()); return i < 0 ? '' : text.slice(0, i) + by + text.slice(i + span.length); }
 const ankiTag = s => slug(s).replace(/-/g, '_');
 function fixCards(pats, hint){
   const out = [];
   pats.forEach(p => p.examples.forEach(e => {
+    if (!e.said || !e.fix) return;
     let ctx = e.ctx || '', why = e.why || '';
     if (!ctx){ const f = findContext(e.said, e.fix); ctx = f.ctx; why = why || f.why; }
     const front = ctx && markOnce(ctx, e.said, `<u>${esc(e.said)}</u>`);
@@ -1760,7 +1811,8 @@ function fixCards(pats, hint){
       front: `<small>Dilo de forma correcta y natural:</small><br>${front || `<u>${esc(e.said)}</u>`}${hint ? `<br><small>Pista: ${esc(p.label)}</small>` : ''}`,
       back: `${back || `<b>${esc(e.fix)}</b>`}<br><br><small><b>${esc(p.label)}</b>${why ? ' · ' + esc(why) : ''}</small>`,
       tags: ['parlami', 'parlami::' + S.lang, 'parlami::fix', 'pattern::' + ankiTag(p.label)],
-      guid: 'parlamies-' + S.lang + '-f' + fnv(e.said + '|' + e.fix) });
+      guid: 'parlamies-' + S.lang + '-f' + fnv(e.said + '|' + e.fix),
+      say: replaceOnce(ctx, e.said, e.fix) || e.fix });
   }));
   return out;
 }
@@ -1789,14 +1841,14 @@ function drillCards(raw, hint){
   });
 }
 function gapCards(hint){
-  return openGaps().concat(gapList().filter(g => (g.used || 0) >= GAP_LEARNED)).map(g => {
+  return openGaps().concat(gapList().filter(g => (g.used || 0) >= GAP_LEARNED)).filter(g => g.meaning || (g.examples[0] || {}).said).map(g => {
     const e = g.examples[0] || {};
     const ctx = e.ctx && markOnce(e.ctx, e.said, `<u>${esc(e.said)}</u>`);
     return { kind:'Palabra por aprender',
       front: `<small>Dilo con una sola palabra precisa:</small><br>${ctx || `<u>${esc(e.said || g.meaning)}</u>`}${hint && g.meaning ? `<br><small>Pista: ${esc(g.meaning)}</small>` : ''}`,
       back: `<b>${esc(g.word)}</b>${g.meaning ? ` · ${esc(g.meaning)}` : ''}${g.example ? `<br><br><i>${esc(g.example)}</i>` : ''}`,
       tags: ['parlami', 'parlami::' + S.lang, 'parlami::word'],
-      guid: 'parlamies-' + S.lang + '-w' + fnv(slug(g.word)) };
+      guid: 'parlamies-' + S.lang + '-w' + fnv(slug(g.word)), say: g.example || g.word };
   });
 }
 function lessonCards(){
@@ -1806,11 +1858,11 @@ function lessonCards(){
     ls.vocab.forEach(v => out.push({ kind:'Palabra de lección',
       front: `<small>Dilo en italiano:</small><br>${esc(v.meaning)}`,
       back: `<b>${esc(v.term)}</b>${v.example ? `<br><br><i>${esc(v.example)}</i>` : ''}`,
-      tags: ['parlami', 'parlami::' + S.lang, 'parlami::lesson', tag], guid: 'parlamies-' + S.lang + '-v' + fnv(slug(v.term)) }));
+      tags: ['parlami', 'parlami::' + S.lang, 'parlami::lesson', tag], guid: 'parlamies-' + S.lang + '-v' + fnv(slug(v.term)), say: v.example || v.term }));
     ls.structures.forEach(x => out.push({ kind:'Estructura de lección',
       front: `<small>Haz una frase con:</small><br><b>${esc(x.name)}</b>`,
       back: `${esc(x.explain)}${x.examples.length ? '<br><br>' + x.examples.map(e => `<i>${esc(e)}</i>`).join('<br>') : ''}`,
-      tags: ['parlami', 'parlami::' + S.lang, 'parlami::lesson', tag], guid: 'parlamies-' + S.lang + '-s' + fnv(ls.id + x.name) }));
+      tags: ['parlami', 'parlami::' + S.lang, 'parlami::lesson', tag], guid: 'parlamies-' + S.lang + '-s' + fnv(ls.id + x.name), say: x.examples[0] || '' }));
   });
   return out;
 }
@@ -1888,6 +1940,92 @@ $('#exJson').addEventListener('click', () => {
   const dump = JSON.stringify({ app:'Parlami / Háblame', exportedAt: new Date().toISOString(), languages: { it: data.it, es: data.es } }, null, 2);
   saveFile('parlamies-data-' + dayKey(now()) + '.json', dump).then(ok => { if (!ok) showCopyBox(dump); });
 });
+
+const RT = {
+  doneTitle:'Listo por hoy', emptyTitle:'Aún no hay nada que repasar', empty:'Las tarjetas aparecen aquí solas: tus errores, las palabras que describiste y el vocabulario de tus lecciones.', talk:'Empezar a hablar',
+  doneN: n => `Has repasado ${n} ${n === 1 ? 'tarjeta' : 'tarjetas'}.`, next: d => d === 1 ? 'Las próximas tocan mañana.' : `Las próximas tocan en ${d} días.`,
+  more: n => n === 1 ? 'Aprender 1 tarjeta nueva más' : `Aprender ${n} tarjetas nuevas más`, left: n => n === 1 ? 'Queda 1' : `Quedan ${n}`, fresh:'nueva', listen:'Escuchar',
+  tip:'Primero di tu respuesta en voz alta.', show:'Ver respuesta', again:'Otra vez', soon:'en esta ronda', good:'La sabía', easy:'Fácil', days: d => d === 1 ? 'mañana' : `en ${d} días`
+};
+// ---------- review (spaced repetition) ----------
+// The code below is the same in every version of the page; only RT holds text. tests/review.test.mjs checks that.
+// review.c: card id -> [step, due day, times reviewed, times forgotten, last time]; review.days: day -> [reviews, new cards]
+const R_STEPS = [0, 1, 3, 7, 16, 35, 80, 160]; // days until the next review, by step
+const R_NEW = 10; // new cards a day
+let R = null; // running session: { lang, queue, done, graded, shown, extra }
+function emptyReview(){ return { c:{}, days:{} }; }
+function saveReview(lang){
+  const rv = data[lang].review, ks = Object.keys(rv.c), dks = Object.keys(rv.days).sort();
+  if (ks.length > 2000) ks.sort((a,b) => rv.c[a][4] - rv.c[b][4]).slice(0, ks.length - 2000).forEach(k => delete rv.c[k]);
+  dks.slice(0, -90).forEach(k => delete rv.days[k]);
+  persist('review-' + lang, rv);
+}
+// Two devices may both have reviewed: per card, the later review wins.
+function mergeReview(a, b){
+  const o = Object.assign(emptyReview(), clone(b));
+  Object.entries(a.c).forEach(([k, e]) => { if (!o.c[k] || e[4] > o.c[k][4]) o.c[k] = e; });
+  Object.entries(a.days).forEach(([k, e]) => { const x = o.days[k] || [0, 0]; o.days[k] = [Math.max(x[0], e[0]), Math.max(x[1], e[1])]; });
+  return o;
+}
+// Every card there is, mixed so that mistakes, words and lessons alternate.
+function reviewCards(){
+  const lists = [fixCards(topPatterns(999), false), gapCards(false), lessonCards()], out = new Map();
+  for (let i = 0; lists.some(l => i < l.length); i++) lists.forEach(l => { if (l[i] && !out.has(l[i].guid)) out.set(l[i].guid, l[i]); });
+  return out;
+}
+function reviewPlan(extra){
+  const rv = D().review, today = dnum(now()), cards = reviewCards(), ids = [...cards.keys()];
+  const due = ids.filter(k => rv.c[k] && rv.c[k][1] <= today).sort((a,b) => rv.c[a][1] - rv.c[b][1]);
+  const fresh = ids.filter(k => !rv.c[k]), left = extra ? R_NEW : Math.max(0, R_NEW - (rv.days[dayKey(now())] || [0, 0])[1]);
+  const later = ids.filter(k => rv.c[k] && rv.c[k][1] > today).map(k => rv.c[k][1]);
+  return { cards, due, fresh, queue: due.concat(fresh.slice(0, left)), next: later.length ? Math.min(...later) - today : 0, today };
+}
+function startReview(extra){ const p = reviewPlan(extra); R = { lang:S.lang, queue:p.queue, done:0, graded:0, shown:false, extra:!!extra }; }
+const reviewStep = (e, g) => g === 'again' ? 0 : Math.min(R_STEPS.length - 1, (e ? e[0] : 0) + (g === 'easy' ? 2 : 1));
+function gradeCard(g){
+  if (!R || !R.shown || !R.queue.length) return;
+  const rv = D().review, k = R.queue.shift(), old = rv.c[k], today = dnum(now()), dk = dayKey(now()), day = rv.days[dk] || (rv.days[dk] = [0, 0]);
+  const st = reviewStep(old, g);
+  rv.c[k] = [st, today + R_STEPS[st], (old ? old[2] : 0) + 1, (old ? old[3] : 0) + (g === 'again' ? 1 : 0), now()];
+  day[0]++; if (!old) day[1]++;
+  if (g === 'again') R.queue.splice(Math.min(4, R.queue.length), 0, k); else R.done++; // forgotten cards come back in this round
+  R.shown = false; R.graded++; saveReview(S.lang); renderReview(true);
+}
+function renderReviewBadge(){
+  const n = R && R.lang === S.lang && document.body.dataset.view === 'review' ? R.queue.length : reviewPlan().queue.length, b = $('#rvBadge');
+  b.hidden = !n; b.textContent = n > 99 ? '99+' : n;
+}
+function renderReview(focusIt){
+  const box = $('#rvBox'), p = reviewPlan();
+  // until the first card is turned, plan again: saved progress from another device may just have arrived
+  if (!R || R.lang !== S.lang || (!R.graded && !R.shown)) startReview(R && R.lang === S.lang && R.extra);
+  R.queue = R.queue.filter(k => p.cards.has(k));
+  const card = p.cards.get(R.queue[0]);
+  if (!card){
+    const more = p.fresh.length, any = p.cards.size > 0;
+    box.innerHTML = `<div class="card rvend"><h2>${any ? RT.doneTitle : RT.emptyTitle}</h2><p>${any ? (R.done ? RT.doneN(R.done) + ' ' : '') + (p.next ? RT.next(p.next) : '') : RT.empty}</p>
+      ${any ? (more ? `<button class="btn" id="rvMore">${RT.more(Math.min(R_NEW, more))}</button>` : '') : `<button class="btn primary" id="rvTalk">${RT.talk}</button>`}</div>`;
+  } else {
+    const e = D().review.c[R.queue[0]], days = g => RT.days(R_STEPS[reviewStep(e, g)]);
+    box.innerHTML = `<div class="rvtop"><span>${RT.left(R.queue.length)}</span><span class="rvbar"><i style="width:${(R.done / Math.max(1, R.done + R.queue.length) * 100).toFixed(0)}%"></i></span></div>
+      <div class="card rvcard"><span class="kind">${esc(card.kind)}${e ? '' : ` · ${RT.fresh}`}</span><div class="rvface">${card.front}</div>
+        ${R.shown ? `<div class="rvface rvback" aria-live="polite">${card.back}${card.say && tts && !ttsOff ? ` <button class="say" id="rvSay" aria-label="${RT.listen}">${SPEAKER}</button>` : ''}</div>` : ''}</div>
+      ${R.shown ? `<div class="rvgrade"><button class="btn" data-grade="again"><b>${RT.again}</b><small>${RT.soon}</small></button><button class="btn primary" data-grade="good"><b>${RT.good}</b><small>${days('good')}</small></button><button class="btn" data-grade="easy"><b>${RT.easy}</b><small>${days('easy')}</small></button></div>`
+        : `<p class="rvtip">${RT.tip}</p><button class="btn primary rvshow" id="rvShow">${RT.show}</button>`}`;
+  }
+  if (focusIt){ const f = $('#rvShow') || $('[data-grade="good"]'); if (f) f.focus({ preventScroll:true }); $('#reviewView').scrollTop = 0; }
+  renderReviewBadge();
+}
+$('#view-review').addEventListener('click', () => { R = null; setView('review'); });
+$('#reviewView').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.grade) gradeCard(b.dataset.grade);
+  else if (b.id === 'rvShow'){ R.shown = true; renderReview(true); }
+  else if (b.id === 'rvMore'){ startReview(true); renderReview(true); }
+  else if (b.id === 'rvTalk') setView('convo');
+  else if (b.id === 'rvSay'){ const c = reviewCards().get(R.queue[0]); if (c) speakText(c.say, b); }
+});
+// ---------- end of review ----------
 
 // ---------- boot ----------
 loadLocal('it'); loadLocal('es'); loadDraft();

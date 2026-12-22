@@ -10,6 +10,7 @@ A speaking partner for practising Italian and French (*Parlami* / *Parle-moi*). 
 - **Words you talk around.** When you describe a word instead of naming it, the app suggests the precise word and tracks it until you use it naturally.
 - **Lessons.** A short scene with new vocabulary and structures, then a conversation that ticks items off as you use them.
 - **Vocabulary tracker.** Every word you use correctly is counted. Misused words are tracked separately. You can explore alternatives for any word and check your coverage of a topic.
+- **Review.** The same material as flashcards inside the page: your mistakes, the words you talked around and your lesson vocabulary, up to ten new cards a day, repeated at growing intervals (1, 3, 7, 16 days and so on). It needs no Anki, no computer and no call to Claude.
 - **Anki export.** Cards from your real mistakes, practice sentences for your weak patterns, missing words and lesson vocabulary.
 - **Text-to-speech** for the tutor's questions and the corrected sentences.
 
@@ -27,6 +28,16 @@ Each version is a single self-contained HTML page built as a **Claude artifact**
 So the page works when published as an artifact on claude.ai. Opened as a plain file or hosted elsewhere (for example GitHub Pages), it loads and you can type, but you get no feedback, no voice input and no saved history.
 
 To run it under your own Claude account, upload the HTML file to Claude and ask it to publish the page as an artifact with these capabilities: `sample`, `tts`, `dictation`, `db`, `user`, `downloads`.
+
+## Tests
+
+```
+npm install
+npx playwright install chromium
+npm test
+```
+
+The tests open each page in a phone-sized browser with a stand-in for the claude.ai runtime. They cover the review and check that no view runs off the side of the screen. The review code sits in both HTML files and must stay identical (only its texts, `RT`, differ); a test checks this.
 
 ## Ideas for a standalone version
 
