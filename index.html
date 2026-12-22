@@ -1990,7 +1990,7 @@ function renderReview(focusIt){
   } else {
     const e = D().review.c[R.queue[0]], days = g => RT.days(R_STEPS[reviewStep(e, g)]);
     box.innerHTML = `<div class="rvtop"><span>${RT.left(R.queue.length)}</span><span class="rvbar"><i style="width:${(R.done / Math.max(1, R.done + R.queue.length) * 100).toFixed(0)}%"></i></span></div>
-      <div class="card rvcard"><span class="kind">${esc(card.kind)}${e ? '' : ` · ${RT.fresh}`}</span><div class="rvface">${card.front}</div>
+      <div class="card rvcard"><span class="kind">${esc(card.kind)}${e ? '' : `<span> · ${RT.fresh}</span>`}</span><div class="rvface">${card.front}</div>
         ${R.shown ? `<div class="rvface rvback" aria-live="polite">${card.back}${card.say && tts && !ttsOff ? ` <button class="say" id="rvSay" aria-label="${RT.listen}">${SPEAKER}</button>` : ''}</div>` : ''}</div>
       ${R.shown ? `<div class="rvgrade"><button class="btn" data-grade="again"><b>${RT.again}</b><small>${RT.soon}</small></button><button class="btn primary" data-grade="good"><b>${RT.good}</b><small>${days('good')}</small></button><button class="btn" data-grade="easy"><b>${RT.easy}</b><small>${days('easy')}</small></button></div>`
         : `<p class="rvtip">${RT.tip}</p><button class="btn primary rvshow" id="rvShow">${RT.show}</button>`}`;

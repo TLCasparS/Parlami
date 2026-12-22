@@ -20,6 +20,7 @@ A speaking partner for practising Italian and French (*Parlami* / *Parle-moi*). 
 |---|---|
 | `index.html` | Italian and French, explanations in English, German or Spanish |
 | `para-hispanohablantes/index.html` | Italian for native Spanish speakers, with the interface and explanations in Spanish |
+| `parle-moi/index.html` | French only, learning from English or Spanish. Adds a course view (films, books and themes from class) and a grammar tree that grows as you use structures correctly |
 
 ## How it runs
 
@@ -37,7 +38,7 @@ npx playwright install chromium
 npm test
 ```
 
-The tests open each page in a phone-sized browser with a stand-in for the claude.ai runtime. They cover the review and check that no view runs off the side of the screen. The review code sits in both HTML files and must stay identical (only its texts, `RT`, differ); a test checks this.
+The tests open each page in a phone-sized browser with a stand-in for the claude.ai runtime. They cover the review and check that no view runs off the side of the screen. The review code sits in all three HTML files and must stay identical (only its texts, `RT`, differ); a test checks this.
 
 ## Ideas for a standalone version
 
