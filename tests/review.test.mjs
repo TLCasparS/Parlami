@@ -1,19 +1,8 @@
 // Opens each page in a phone-sized browser with a stand-in for the claude.ai runtime.
 // Run: npm install && npx playwright install chromium && npm test
-import { test, before, after } from 'node:test';
+import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { chromium } from 'playwright';
-
-const root = new URL('../', import.meta.url);
-const PAGES = [
-  { name: 'Italian and French', file: 'index.html', key: 'parlami-', lang: 'it', views: ['convo', 'patterns', 'words', 'review'] },
-  { name: 'Spanish speakers', file: 'para-hispanohablantes/index.html', key: 'parlamies-', lang: 'it', views: ['convo', 'patterns', 'words', 'review'] },
-  { name: 'Parle-moi', file: 'parle-moi/index.html', key: 'parle-moi-', lang: 'fr', views: ['convo', 'patterns', 'words', 'course', 'grammar', 'review'] }
-];
-const DAY = 864e5, T0 = new Date(2027, 0, 5, 10).getTime();
-const dnum = t => Math.floor((t - new Date(t).getTimezoneOffset() * 60000) / DAY);
+import { PAGES, T0, dnum, open, sharedCode } from './helpers.mjs';
 
 const stats = {
   patterns: {
@@ -32,31 +21,6 @@ const lessons = { active: null, items: [{ id: 'L1', at: T0, title: 'Al mercato',
   structures: [{ id: 's1', name: '<img src=x onerror=window.pwned=1>', explain: 'x', examples: ['Esempio.'] }] }] };
 const TOTAL = 1 + 1 + 12 + 1; // the mistake without a fix and the empty word make no card
 
-let browser;
-before(async () => { browser = await chromium.launch(); });
-after(async () => { await browser.close(); });
-
-async function open(page, { local = {}, remote = null, at = T0, width = 390 } = {}){
-  const ctx = await browser.newContext({ viewport: { width, height: 780 }, hasTouch: true });
-  const p = await ctx.newPage(); p.errors = [];
-  p.on('pageerror', e => p.errors.push(e.message));
-  await p.route(/^https?:/, r => r.abort());
-  await p.clock.setFixedTime(at);
-  await p.addInitScript(({ local, remote, key }) => {
-    if (!sessionStorage.seeded){ sessionStorage.seeded = 1; for (const k in local) localStorage.setItem(key + k, JSON.stringify(local[k])); }
-    window.spoken = []; window.remote = remote || {};
-    const caps = {
-      tts: { speak: async t => { window.spoken.push(t); }, stop(){} },
-      user: { id: async () => 'u1' },
-      db: { collection: () => ({ doc: k => ({ get: async () => ({ exists: k in window.remote, data: () => window.remote[k] }), set: async v => { window.remote[k] = v; } }) }) }
-    };
-    window.claude = { use: async n => { if (remote && caps[n] || n === 'tts') return caps[n]; throw new Error('no ' + n); } };
-  }, { local, remote, key: page.key });
-  await p.goto(new URL(page.file, root).href);
-  await p.waitForFunction(() => document.querySelector('#storageNote').textContent);
-  await p.waitForTimeout(50);
-  return p;
-}
 const seed = page => ({ ['stats-' + page.lang]: stats, ['lessons-' + page.lang]: lessons });
 const saved = (p, page) => p.evaluate(k => JSON.parse(localStorage.getItem(k)), page.key + 'review-' + page.lang);
 async function answer(p, grade){ await p.click('#rvShow'); await p.click(`[data-grade="${grade}"]`); }
@@ -154,7 +118,7 @@ test('Parle-moi shows the review in the chosen base language', async () => {
 });
 
 test('the review code is identical in every version', () => {
-  const cut = f => { const s = readFileSync(fileURLToPath(new URL(f, root)), 'utf8'); return s.slice(s.indexOf('// ---------- review (spaced'), s.indexOf('// ---------- end of review')); };
-  assert.ok(cut(PAGES[0].file).length > 1000);
-  for (const p of PAGES.slice(1)) assert.equal(cut(PAGES[0].file), cut(p.file), p.file);
+  const [first, ...others] = PAGES.map(p => sharedCode(p, '// ---------- review (spaced', '// ---------- end of review'));
+  assert.ok(first.length > 1000);
+  others.forEach(o => assert.equal(o, first));
 });
