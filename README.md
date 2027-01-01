@@ -11,6 +11,7 @@ A speaking partner for practising Italian and French (*Parlami* / *Parle-moi*). 
 - **Lessons.** A short scene with new vocabulary and structures, then a conversation that ticks items off as you use them.
 - **Vocabulary tracker.** Every word you use correctly is counted. Misused words are tracked separately. You can explore alternatives for any word and check your coverage of a topic.
 - **Role-play.** Twelve situations (the wrong plate, the last train, seeing a flat…) or one of your own. The tutor plays a character with a mood and a hidden complication, you have three goals. Corrections stay folded until the scene is over; then you see which goals you reached, your best line and what a native would have said. "I'm stuck" gives an idea and two ways to begin.
+- **Exercises.** Short sentences to say out loud, written for the patterns you get wrong: change a sentence, say one, answer a question. Missed ones come back at the end and go into the review. A pattern returns after 1, 3, 7, 16 or 35 days, or at once if the mistake shows up in conversation again, and you see how often it happened in free speech before and since.
 - **Review.** The same material as flashcards inside the page: your mistakes, the words you talked around and your lesson vocabulary, up to ten new cards a day, repeated at growing intervals (1, 3, 7, 16 days and so on). It needs no Anki, no computer and no call to Claude.
 - **Anki export.** Cards from your real mistakes, practice sentences for your weak patterns, missing words and lesson vocabulary.
 - **Text-to-speech** for the tutor's questions and the corrected sentences.
@@ -39,7 +40,7 @@ npx playwright install chromium
 npm test
 ```
 
-The tests open each page in a phone-sized browser with a stand-in for the claude.ai runtime. They cover the review and the role-play, with scripted answers in place of Claude's, and check that no view runs off the side of the screen. The review and role-play code sits in all three HTML files and must stay identical (only the review texts, `RT`, and the switch `inSpanish` differ); a test checks this.
+The tests open each page in a phone-sized browser with a stand-in for the claude.ai runtime. They cover the review, the role-play and the exercises, with scripted answers in place of Claude's, and check that no view runs off the side of the screen. The review, role-play and exercise code sits in all three HTML files and must stay identical (only the review texts, `RT`, and the switch `inSpanish` differ); a test checks this.
 
 ## Ideas for a standalone version
 
