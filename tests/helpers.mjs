@@ -18,13 +18,13 @@ let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
 
-export async function open(page, { local = {}, remote = null, answers = null, at = T0, width = 390 } = {}){
+export async function open(page, { local = {}, remote = null, answers = null, at = T0, width = 390, mic = false, voice = true } = {}){
   const ctx = await browser.newContext({ viewport: { width, height: 780 }, hasTouch: true });
   const p = await ctx.newPage(); p.errors = [];
   p.on('pageerror', e => p.errors.push(e.message));
   await p.route(/^https?:/, r => r.abort());
   await p.clock.setFixedTime(at);
-  await p.addInitScript(({ local, remote, key, answers }) => {
+  await p.addInitScript(({ local, remote, key, answers, mic, voice }) => {
     if (!sessionStorage.seeded){ sessionStorage.seeded = 1; for (const k in local) localStorage.setItem(key + k, JSON.stringify(local[k])); }
     window.spoken = []; window.remote = remote || {};
     const caps = {
@@ -34,8 +34,11 @@ export async function open(page, { local = {}, remote = null, answers = null, at
     };
     // answers: a queue of replies from Claude, in order; an { error } entry fails once. window.sampleHook replaces the queue
     if (answers){ window.prompts = []; caps.sample = { json: async q => { window.prompts.push(q); const a = window.sampleHook ? window.sampleHook() : answers.shift(); if (!a) throw { code: 'rate_limited' }; if (a.error) throw { code: 'rate_limited' }; return a; } }; }
-    window.claude = { use: async n => { if (remote && caps[n] || n === 'tts' || (n === 'sample' && caps.sample)) return caps[n]; throw new Error('no ' + n); } };
-  }, { local, remote, key: page.key, answers });
+    // mic: a microphone; window.hear(text) is what the recogniser understood
+    if (mic){ let fin, st; caps.dictation = { onPartial(){}, onFinal(f){ fin = f; }, onState(f){ st = f; }, start: async () => st({ state: 'listening' }), stop: async () => st({ state: 'idle', reason: 'stopped' }) }; window.hear = text => fin({ text }); }
+    if (!voice) delete caps.tts;
+    window.claude = { use: async n => { if (caps[n] && (remote || n === 'tts' || n === 'dictation') || (n === 'sample' && caps.sample)) return caps[n]; throw new Error('no ' + n); } };
+  }, { local, remote, key: page.key, answers, mic, voice });
   await p.goto(new URL(page.file, root).href);
   await p.waitForFunction(() => document.querySelector('#storageNote').textContent);
   await p.waitForTimeout(50);

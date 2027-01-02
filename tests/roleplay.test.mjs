@@ -12,7 +12,7 @@ const debrief = { headline: 'You stood firm.', goals: [{ id: 'g1', met: true, ho
   best: { line: 'Non ho ordinato pesce', why: 'Clear.' }, upgrades: [{ said: 'ho andato', better: 'Guardi, io avevo preso la carne.', why: 'Polite.' }],
   phrases: [{ term: 'mi scusi', meaning: 'excuse me', example: 'Mi scusi, un attimo.' }], next: 'Ask for the manager.' };
 const say = async (p, text) => { await p.fill('#input', text); await p.click('#send'); await p.waitForFunction(() => !document.querySelector('#send').disabled); };
-const start = async p => { await p.click('#playsBtn'); await p.click('[data-play="dinner"]'); await p.waitForSelector('#playEnd'); };
+const start = async p => { await p.click('#hubBtn'); await p.click('#playsBtn'); await p.click('[data-play="dinner"]'); await p.waitForSelector('#playEnd'); };
 const plays = (p, page) => p.evaluate(k => JSON.parse(localStorage.getItem(k)), page.key + 'plays-' + page.lang);
 
 for (const page of PAGES){
@@ -67,7 +67,7 @@ for (const page of PAGES){
 
   test(`${page.name}: starting something else ends the scene; a failed start changes nothing`, async () => {
     const p = await open(page, { answers: [{ error: 1 }, scene, turn(), { reply: 'Ciao', question: 'Come va?', question_gloss: '' }] });
-    await p.click('#playsBtn'); await p.click('[data-play="hotel"]');
+    await p.click('#hubBtn'); await p.click('#playsBtn'); await p.click('[data-play="hotel"]');
     await p.waitForFunction(() => !document.querySelector('#send').disabled);
     assert.equal(await p.locator('.play').count(), 0);
     await start(p); await say(p, 'Ieri ho andato qui');
@@ -81,7 +81,7 @@ for (const page of PAGES){
   test(`${page.name}: the learner's own situation, and nothing runs off a phone`, async () => {
     const p = await open(page, { width: 360, answers: [scene, turn(), debrief] });
     const fits = async where => { const w = await p.evaluate(() => Math.max(...[...document.querySelectorAll('body *')].filter(e => e.offsetParent && !e.closest('svg') && !e.closest('.sr')).map(e => e.getBoundingClientRect().right))); assert.ok(w <= 360.5, `${where} reaches ${w}px`); };
-    await p.click('#playsBtn'); await fits('the picker');
+    await p.click('#hubBtn'); await p.click('#playsBtn'); await fits('the picker');
     await p.fill('#playText', 'Calling the garage'); await p.click('#playOwn button'); await p.waitForSelector('#playEnd');
     assert.match((await p.evaluate(() => window.prompts))[0], /"""Calling the garage"""/);
     await fits('the scene'); await say(p, 'Ieri ho andato qui'); await fits('a turn');

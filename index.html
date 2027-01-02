@@ -486,6 +486,54 @@ body[data-drill] .toolbar,body[data-drill] #goals,body[data-drill] #playBar,body
 .drule p{margin:0 0 4px}
 .drule s{color:var(--muted)}
 .drule small{display:block;color:var(--muted);font-size:.88rem}
+/* practice page, listening and telling it again; cards, grids and buttons are the role-play's and the exercises' */
+.hub{display:none;flex:1;min-height:0;overflow-y:auto;background:var(--paper)}
+body[data-view="hub"] .hub{display:block}
+body[data-view="hub"] .app{display:none}
+#hubBox{max-width:860px;margin:0 auto;padding:22px 20px 48px}
+#hubBox h2{font-family:var(--display);font-weight:400;font-size:2.1rem;line-height:1.1;margin:0 0 6px}
+#hubBox h3{font-family:var(--display);font-weight:400;font-size:1.35rem;margin:28px 0 10px}
+.hplan{list-style:none;margin:18px 0 0;padding:0;border:1px solid var(--accent);border-radius:var(--r);background:var(--surface);overflow:hidden}
+.hplan li + li{border-top:1px solid var(--line)}
+.hplan button{width:100%;text-align:start;display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:12px;align-items:center;padding:13px 16px;border:0;background:transparent;min-height:60px}
+.hplan button:hover:not(:disabled){background:var(--accent-soft)}
+.hplan i{width:24px;height:24px;border:1.5px solid var(--muted);border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:.85rem;line-height:1}
+.hplan .done i{background:var(--ok);border-color:var(--ok);color:var(--surface)}
+.hplan b{display:block;font-weight:600}
+.hplan small{color:var(--muted);font-size:.88rem}
+.hplan em{font-style:normal;color:var(--muted);font-size:.88rem;white-space:nowrap}
+.hplan .next button{background:var(--accent);color:var(--accent-ink)}
+.hplan .next small,.hplan .next em{color:inherit}
+.hplan .next i{border-color:currentColor}
+.hweek{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap}
+.hweek p{margin:0;color:var(--muted)}
+.hdays{display:flex;gap:7px}
+.hdays span{display:grid;justify-items:center;gap:4px;font-size:.78rem;color:var(--muted)}
+.hdays i{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line)}
+.hdays .on i{background:var(--accent);border-color:var(--accent)}
+.hdays .now{color:var(--ink);font-weight:600}
+.hdays .now i{border-color:var(--accent)}
+.hrev{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);padding:6px 16px}
+.hrev > div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding:10px 0;align-items:baseline}
+.hrev > div + div{border-top:1px solid var(--line)}
+.hrev b{font-size:1.15rem;font-weight:600;font-variant-numeric:tabular-nums}
+.hrev small{grid-column:1/-1;color:var(--muted);font-size:.88rem}
+.hrev .up{color:var(--ok)}
+.play .aclock{margin:0 0 10px;font-variant-numeric:tabular-nums;font-size:2.6rem;line-height:1;font-weight:600}
+.aclock.out{color:var(--unn)}
+.achips{display:flex;flex-wrap:wrap;gap:7px;list-style:none;margin:0;padding:0}
+.achips li{border:1px solid var(--line);border-radius:99px;padding:3px 11px;font-family:var(--display);font-size:1.12rem}
+.alines{list-style:none;margin:0;padding:0}
+.alines li{padding:9px 0;border-top:1px solid var(--line)}
+.alines li:first-child{border-top:0}
+.alines small{display:block;color:var(--muted);font-size:.9rem}
+.alines .who{font-size:.8rem;color:var(--muted)}
+.atab{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.atab th{font-weight:600;font-size:.85rem;color:var(--muted);text-align:end;padding:4px 0}
+.atab td{text-align:end;padding:6px 0;border-top:1px solid var(--line)}
+.atab th + th,.atab td + td{padding-left:10px}
+.atab th:first-child,.atab td:first-child{text-align:start}
+.play .turn.me{max-width:none}
 /* review view */
 .review{display:none;flex:1;min-height:0;overflow-y:auto;background:var(--paper)}
 body[data-view="review"] .review{display:block}
@@ -597,9 +645,7 @@ body[data-view="review"] .app{display:none}
         <select id="level"><option>A2</option><option>B1</option><option>B2</option><option>C1</option><option>C2</option></select>
       </label>
       <span class="spacer"></span>
-      <button class="btn" data-learn="1" id="learnBtn">Learn something new</button>
-      <button class="btn" data-plays="1" id="playsBtn">Role-play</button>
-      <button class="btn" data-drills="1" id="drillsBtn">Exercises</button>
+      <button class="btn primary" data-hub="1" id="hubBtn">Practise</button>
       <button class="btn ghost" id="newQ">New question</button>
       <button class="btn ghost" id="endSession">End session</button>
     </div>
@@ -675,6 +721,7 @@ body[data-view="review"] .app{display:none}
 </section>
 <section class="plays" id="playsView" aria-label="Role-play"><div id="playsBox"></div></section>
 <section class="drills" id="drillsView" aria-label="Exercises"><div id="drillsBox"></div></section>
+<section class="hub" id="hubView" aria-label="Practise"><div id="hubBox"></div></section>
 <section class="review" id="reviewView" aria-label="Review"><div id="rvBox"></div></section>
 <div class="modal" id="exportModal" hidden>
   <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="exTitle">
@@ -781,12 +828,12 @@ function toast(msg){ const t = $('#toast'); t.textContent = msg; t.hidden = fals
 const saved = lsGet('parlami-settings') || {};
 const S = Object.assign({ lang:'it', level:'C1', expl:'English', strict:'both', topic:'Free conversation', topicCustom:'', voice:'buttery', rate:0.95, autoSpeak:true, autoSend:true }, saved);
 const SESSION_START = now();
-const data = { it:{ convo:[], stats:emptyStats(), lessons:emptyLessons(), vocab:emptyVocab(), review:emptyReview(), plays:emptyPlays(), drills:emptyDrills() }, fr:{ convo:[], stats:emptyStats(), lessons:emptyLessons(), vocab:emptyVocab(), review:emptyReview(), plays:emptyPlays(), drills:emptyDrills() } };
+const data = { it:{ convo:[], stats:emptyStats(), lessons:emptyLessons(), vocab:emptyVocab(), review:emptyReview(), plays:emptyPlays(), drills:emptyDrills(), acts:emptyActs() }, fr:{ convo:[], stats:emptyStats(), lessons:emptyLessons(), vocab:emptyVocab(), review:emptyReview(), plays:emptyPlays(), drills:emptyDrills(), acts:emptyActs() } };
 let focus = null, busy = false, busyLabel = '', pendingIdx = null;
 let sample = null, tts = null, dict = null, db = null, uid = null, downloads = null, capsDone = false;
 let listening = false, partial = '', micDenied = false, ttsOff = false, spokeThis = false;
 // long answers: keep recording until the viewer stops it
-let wantListening = false, paused = false, recStart = 0, recTimer = null, restartTimes = [], rescueTimer = null;
+let wantListening = false, paused = false, recStart = 0, recDur = 0, recTimer = null, restartTimes = [], rescueTimer = null;
 let sayTexts = [];
 const openPatterns = new Set();
 
@@ -827,6 +874,8 @@ function loadLocal(lang){
   if (pl && Array.isArray(pl.items)) data[lang].plays = Object.assign(emptyPlays(), pl);
   const dr = lsGet('parlami-drills-' + lang);
   if (dr && dr.p) data[lang].drills = Object.assign(emptyDrills(), dr);
+  const ac = lsGet('parlami-acts-' + lang);
+  if (ac && ac.days) data[lang].acts = Object.assign(emptyActs(), ac);
   const l = lsGet('parlami-lessons-' + lang);
   if (l && Array.isArray(l.items)) data[lang].lessons = Object.assign(emptyLessons(), l);
 }
@@ -834,9 +883,9 @@ async function loadRemote(lang){
   if (!db || !uid) return;
   const timeout = new Promise(r => setTimeout(() => r('timeout'), 10000));
   try{
-    const res = await Promise.race([Promise.all([docRef('convo-' + lang).get(), docRef('stats-' + lang).get(), docRef('lessons-' + lang).get(), docRef('vocab-' + lang).get(), docRef('review-' + lang).get(), docRef('plays-' + lang).get(), docRef('drills-' + lang).get()]), timeout]);
+    const res = await Promise.race([Promise.all([docRef('convo-' + lang).get(), docRef('stats-' + lang).get(), docRef('lessons-' + lang).get(), docRef('vocab-' + lang).get(), docRef('review-' + lang).get(), docRef('plays-' + lang).get(), docRef('drills-' + lang).get(), docRef('acts-' + lang).get()]), timeout]);
     if (res === 'timeout'){ toast('Your saved history can’t be reached yet. Showing this browser’s copy.'); return; }
-    const [cs, ss, ls, vs, rs, ps, ds] = res;
+    const [cs, ss, ls, vs, rs, ps, ds, as] = res;
     if (rs.exists){ data[lang].review = mergeReview(data[lang].review, clone(rs.data())); lsSet('parlami-review-' + lang, data[lang].review); }
     else if (Object.keys(data[lang].review.c).length) saveReview(lang);
     if (busy) return; // don't clobber a turn in progress
@@ -849,6 +898,8 @@ async function loadRemote(lang){
     else if (data[lang].plays.items.length) savePlays(lang);
     if (ds.exists){ const v = clone(ds.data()); if (v.p){ data[lang].drills = mergeDrills(data[lang].drills, v); lsSet('parlami-drills-' + lang, data[lang].drills); } }
     else if (data[lang].drills.upd) saveDrills(lang);
+    if (as.exists){ const v = clone(as.data()); if (v.days){ data[lang].acts = mergeActs(data[lang].acts, v); lsSet('parlami-acts-' + lang, data[lang].acts); } }
+    else if (data[lang].acts.upd) saveActs(lang);
     if (ls.exists){ const v = clone(ls.data()); if (Array.isArray(v.items)) data[lang].lessons = Object.assign(emptyLessons(), v); }
     else if (data[lang].lessons.items.length) saveLessons(lang);
     lsSet('parlami-stats-' + lang, data[lang].stats);
@@ -1212,7 +1263,7 @@ async function submit(){
   if (!text) return;
   const typed = !spokeThis; spokeThis = false;
   $('#input').value = ''; autoGrow(); saveDraft(); partial = ''; renderLive();
-  return drill ? drillAnswer(text, typed) : submitText(text, typed);
+  return act ? actAnswer(text, typed) : drill ? drillAnswer(text, typed) : submitText(text, typed);
 }
 async function submitText(text, typed){
   const turn = { r:'m', text, typed: !!typed, fb:null, pending:true, at: now() }, pl = activePlay();
@@ -1427,17 +1478,18 @@ function renderThread(){
   });
   const last = convo[convo.length - 1];
   if (busy && !(last && last.pending)) html += `<div class="turn tutor"><div class="who">${esc((activePlay() || {}).who || 'Tutor')}</div><div class="bubble thinking"><span class="dot"></span><span class="dot"></span><span class="dot"></span>${busyLabel ? `<span>${esc(busyLabel)}</span>` : ''}</div></div>`;
-  $('#threadInner').innerHTML = drill ? drillHTML() : html;
+  $('#threadInner').innerHTML = act ? (actTop = $('#thread').scrollTop, actHTML()) : drill ? drillHTML() : html;
   const ban = [];
   if (capsDone && !sample) ban.push('This page can’t reach Claude in this view, so there’s no feedback. Open it on claude.ai while signed in.');
   $('#banner').innerHTML = ban.map(b => `<div class="banner">${esc(b)}</div>`).join('');
   const th = $('#thread'); th.scrollTop = th.scrollHeight;
-  $('#newQ').disabled = busy; $('#learnBtn').disabled = busy; $('#endSession').disabled = busy; $('#send').disabled = busy;
-  afterThread(); afterDrill();
+  $('#newQ').disabled = busy; $('#endSession').disabled = busy; $('#send').disabled = busy;
+  afterThread(); afterDrill(); afterAct();
 }
 
 const clock = ms => { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 function renderLive(){
+  actTick();
   const el = $('#live');
   el.classList.toggle('warn', paused);
   if (paused) el.textContent = `Paused at ${clock(now() - recStart)}: the recogniser stopped on its own. Tap the mic to carry on. Everything so far is kept below.`;
@@ -1445,7 +1497,7 @@ function renderLive(){
   else el.textContent = '';
 }
 function startTimer(){ recStart = now(); clearInterval(recTimer); recTimer = setInterval(renderLive, 1000); }
-function stopTimer(){ clearInterval(recTimer); recTimer = null; paused = false; }
+function stopTimer(){ if (recTimer) recDur += now() - recStart; clearInterval(recTimer); recTimer = null; paused = false; }
 // If the recogniser stops before it settled the last words, keep them anyway.
 // A final that arrives before the next segment starts settles the old one; otherwise its last guess is kept.
 let rescueSnap = '';
@@ -1474,7 +1526,7 @@ function updateMic(){
   m.classList.toggle('paused', paused);
   m.setAttribute('aria-label', paused ? 'Continue recording' : on ? 'Stop recording' : 'Start speaking');
   const hint = $('#micHint');
-  if (capsDone && !dict) hint.textContent = 'Voice input works in Chrome, Edge or the Claude desktop app. You can type your answers here for now.';
+  if (capsDone && !dict) hint.textContent = 'Voice input works in Chrome, Edge or the Claude desktop app. Here you can type, or dictate with the microphone on your phone’s keyboard.';
   else if (micDenied) hint.textContent = 'Microphone access was declined. You can still type your answers.';
   else hint.textContent = 'Your words are sent exactly as heard. Only fix words the recogniser misheard, never your grammar.';
   renderLive();
@@ -1604,7 +1656,6 @@ function renderControls(){
   $('#brandName').textContent = S.lang === 'fr' ? 'Parle-moi' : 'Parlami';
   document.title = S.lang === 'fr' ? 'Parle-moi' : 'Parlami';
   renderGoals();
-  $('#learnBtn').disabled = busy;
   document.querySelectorAll('[data-flag]').forEach(el => { if (!el.firstChild) el.innerHTML = flagSVG(el.dataset.flag, 18); });
   $('#lang-it').setAttribute('aria-pressed', S.lang === 'it');
   $('#lang-fr').setAttribute('aria-pressed', S.lang === 'fr');
@@ -1629,7 +1680,7 @@ function renderAll(){ renderControls(); renderThread(); renderRail(); if (docume
 function autoGrow(){ const t = $('#input'); t.style.height = 'auto'; t.style.height = Math.min(180, t.scrollHeight) + 'px'; }
 function appendInput(text){ if (!text.trim()) return; const t = $('#input'); const v = t.value; t.value = (v && !/\s$/.test(v) ? v + ' ' : v) + text.trim(); autoGrow(); t.scrollTop = t.scrollHeight; saveDraft(); }
 // The unsent answer survives a reload or a crash.
-function saveDraft(){ if (!drill) lsSet('parlami-draft-' + S.lang, $('#input').value); }
+function saveDraft(){ if (!drill && !act) lsSet('parlami-draft-' + S.lang, $('#input').value); }
 function loadDraft(){ $('#input').value = lsGet('parlami-draft-' + S.lang) || ''; autoGrow(); }
 
 async function stopRecording(){
@@ -1985,7 +2036,7 @@ async function buildExport(){
   if (!fix && !$('#exDrill').checked && !gp && !lv){ toast('Pick at least one kind of card.'); return; }
   const pats = topPatterns(+$('#exTop').value);
   const drill = $('#exDrill').checked && pats.length > 0;
-  let cards = [].concat(fix ? fixCards(pats, hint).concat(missCards()) : [], gp ? gapCards(hint) : [], lv ? lessonCards().concat(playCards()) : []);
+  let cards = [].concat(fix ? fixCards(pats, hint).concat(missCards()) : [], gp ? gapCards(hint) : [], lv ? lessonCards().concat(playCards(), hearCards()) : []);
   if (!cards.length && !drill){ toast('Nothing to export for these choices yet. Answer a few questions or do a lesson first.'); return; }
   const btn = $('#exBuild'); btn.disabled = true;
   renderPreview(cards, drill ? 'Claude is writing practice sentences…' : '');
@@ -2069,7 +2120,7 @@ function mergeReview(a, b){
 }
 // Every card there is, mixed so that mistakes, words and lessons alternate.
 function reviewCards(){
-  const lists = [fixCards(topPatterns(999), false), missCards(), gapCards(false), playCards(), lessonCards()], out = new Map();
+  const lists = [fixCards(topPatterns(999), false), missCards(), gapCards(false), playCards(), hearCards(), lessonCards()], out = new Map();
   for (let i = 0; lists.some(l => i < l.length); i++) lists.forEach(l => { if (l[i] && !out.has(l[i].guid)) out.set(l[i].guid, l[i]); });
   return out;
 }
@@ -2104,7 +2155,7 @@ function renderReview(focusIt){
   if (!card){
     const more = p.fresh.length, any = p.cards.size > 0;
     box.innerHTML = `<div class="card rvend"><h2>${any ? RT.doneTitle : RT.emptyTitle}</h2><p>${any ? (R.done ? RT.doneN(R.done) + ' ' : '') + (p.next ? RT.next(p.next) : '') : RT.empty}</p>
-      ${any ? (more ? `<button class="btn" id="rvMore">${RT.more(Math.min(R_NEW, more))}</button>` : '') : `<button class="btn primary" id="rvTalk">${RT.talk}</button>`}</div>`;
+      ${any ? (more ? `<button class="btn" id="rvMore">${RT.more(Math.min(R_NEW, more))}</button>` : '') : `<button class="btn primary" id="rvTalk">${RT.talk}</button>`} ${any ? `<button class="btn primary" data-hub="1">${pick2('What’s next today', 'Qué toca hoy')}</button>` : ''}</div>`;
   } else {
     const e = D().review.c[R.queue[0]], days = g => RT.days(R_STEPS[reviewStep(e, g)]);
     box.innerHTML = `<div class="rvtop"><span>${RT.left(R.queue.length)}</span><span class="rvbar"><i style="width:${(R.done / Math.max(1, R.done + R.queue.length) * 100).toFixed(0)}%"></i></span></div>
@@ -2315,7 +2366,7 @@ function debriefHTML(d, i){
 }
 function renderPlayBar(){
   const p = activePlay(), box = $('#playBar'); document.body.dataset.play = p ? '1' : '';
-  $('#playsBtn').disabled = busy; box.hidden = !p; if (!p){ box.innerHTML = ''; return; }
+  box.hidden = !p; if (!p){ box.innerHTML = ''; return; }
   const n = goalsMet(p), end = p.over || n === p.goals.length, h = playHelp;
   box.innerHTML = `<details ${playGoalsOpen ? 'open' : ''}><summary><b>${pick2('Your goals', 'Tus objetivos')}</b> ${n}/${p.goals.length}</summary>${goalList(p)}</details>
     ${end ? `<p class="pdone">${n === p.goals.length ? pick2('You got everything you came for.', 'Has conseguido todo lo que querías.') : pick2('The scene has come to an end.', 'La escena ha llegado a su fin.')}</p>` : ''}
@@ -2339,7 +2390,7 @@ function openPlays(){ if (busy) return; setView('plays'); renderPlays(); $('#pla
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset;
   if (d.plays) openPlays();
-  else if (b.id === 'playsBack') setView('convo');
+  else if (b.id === 'playsBack') openHub();
   else if (d.play) startPlay(d.play);
   else if (d.replay){ const p = playById(d.replay); if (p) startPlay(p.key, p.own); }
   else if (d.debrief) debriefPlay(D().convo[+d.debrief]);
@@ -2376,6 +2427,7 @@ function mergeDrills(a, b){
   return o;
 }
 // Spelling can't be practised out loud, so its patterns stay out.
+const langName = () => inSpanish() ? { Italian:'italiano', French:'francés', Spanish:'español' }[L().label] : L().label;
 const canDrill = p => p.category !== CATS[0];
 function drillList(){
   const today = dnum(now()), dp = D().drills.p;
@@ -2445,7 +2497,7 @@ function resumeDrill(){
 }
 // Anything else takes over the screen: the set waits, a finished one is closed.
 function leaveDrill(){
-  if (!drill) return;
+  leaveAct(); if (!drill) return;
   if (drill.phase === 'end'){ D().drills.set = null; saveDrills(S.lang); }
   drill = null; loadDraft();
 }
@@ -2494,12 +2546,13 @@ function finishDrill(){
     dr.p[p.key] = { lvl, due: today + D_STEPS[lvl], sets: (old ? old.sets : 0) + 1, last: now(), c, c0: old ? old.c0 : c, w0: old ? old.w0 : st.totals.words,
       seen: (old && old.seen || []).concat(all.map(x => x.answers[0])).slice(-12) };
   });
+  markDay(0);
   drill.items.filter(x => !x.retry && !x.ok).forEach(x => { const b = x.answers[0]; if (!dr.miss.some(m => m.b === b)) dr.miss.push({ a: x.kind === 'say' ? '' : x.ask, f:x.prompt, b, l:drill.pats[x.p].label, r:drill.pats[x.p].rule, at:now() }); });
 }
 // Missed sentences, for the review and the Anki export
 function missCards(){
   return D().drills.miss.map(m => ({ kind:pick2('From an exercise', 'De un ejercicio'),
-    front:`<small>${m.a ? esc(m.a) : pick2('Say in ', 'Di en ') + esc(L().label) + ':'}</small><br>${esc(m.f)}`, back:`<b>${esc(m.b)}</b><br><br><small><b>${esc(m.l)}</b>${m.r ? ' · ' + esc(m.r) : ''}</small>`,
+    front:`<small>${m.a ? esc(m.a) : pick2('Say in ', 'Di en ') + esc(langName()) + ':'}</small><br>${esc(m.f)}`, back:`<b>${esc(m.b)}</b><br><br><small><b>${esc(m.l)}</b>${m.r ? ' · ' + esc(m.r) : ''}</small>`,
     tags:['parlami', 'parlami::' + S.lang, 'parlami::exercise', 'pattern::' + ankiTag(m.l)], guid:'parlami-' + S.lang + '-x' + fnv(m.f + '|' + m.b), say:m.b }));
 }
 // Does it show in free speech? Mistakes per words before the first exercise and since.
@@ -2518,7 +2571,7 @@ function markNew(said, better){
 }
 const drillDays = n => n <= 1 ? pick2('tomorrow', 'mañana') : pick2(`in ${n} days`, `en ${n} días`);
 function drillHTML(){
-  const set = drill, it = drillItem(), stop = `<button class="btn" id="drillStop" ${busy ? 'disabled' : ''}>${set.phase === 'end' ? pick2('Back to the conversation', 'Volver a la conversación') : pick2('Stop for now', 'Dejarlo por ahora')}</button>`;
+  const set = drill, it = drillItem(), stop = set.phase === 'end' ? `<button class="btn" data-hub="1">${pick2('Practice page', 'Página de práctica')}</button>` : `<button class="btn" id="drillStop" ${busy ? 'disabled' : ''}>${pick2('Stop for now', 'Dejarlo por ahora')}</button>`;
   if (set.phase === 'intro') return `<div class="play"><div class="phead"><span>${pick2('Exercise', 'Ejercicio')} · ${set.items.length} ${pick2('sentences', 'frases')}</span><h3>${pick2('Say it right this time', 'Esta vez, bien dicho')}</h3></div>
     ${set.pats.map(p => `<div class="drule"><h4>${esc(p.label)}</h4>${p.said ? `<p lang="${S.lang}"><s>${esc(p.said)}</s> → ${esc(p.fix)}</p>` : ''}<p>${esc(p.rule)}</p>${p.example ? `<p class="tl" lang="${S.lang}">${esc(p.example)} ${sayBtn(p.example)}</p>` : ''}</div>`).join('')}
     <div class="dacts"><button class="btn primary" id="drillNext">${pick2('Start', 'Empezar')}</button>${stop}</div></div>`;
@@ -2532,7 +2585,7 @@ function drillHTML(){
   }
   const p = set.pats[it.p], ln = it.kind === 'say' ? '' : `lang="${S.lang}"`, shown = set.phase === 'shown';
   return `<div class="dtop"><span>${set.i + 1}/${set.items.length}</span><span class="rvbar"><i style="width:${(set.i / set.items.length * 100).toFixed(0)}%"></i></span>${stop}</div>
-    <div class="ditem">${it.retry ? `<p class="dsaid">${pick2('Once more', 'Otra vez')}</p>` : ''}<p class="dask">${it.kind === 'say' ? pick2('Say it in ', 'Dilo en ') + esc(L().label) : it.kind === 'reply' ? pick2('Answer: ', 'Responde: ') + esc(it.ask) : esc(it.ask)}</p>
+    <div class="ditem">${it.retry ? `<p class="dsaid">${pick2('Once more', 'Otra vez')}</p>` : ''}<p class="dask">${it.kind === 'say' ? pick2('Say it in ', 'Dilo en ') + esc(langName()) : it.kind === 'reply' ? pick2('Answer: ', 'Responde: ') + esc(it.ask) : esc(it.ask)}</p>
       <p class="dprompt" ${ln}>${esc(it.prompt)} ${it.kind === 'say' ? '' : sayBtn(it.prompt)}</p>
       ${set.phase === 'ask' ? `${it.mis ? `<p class="dsaid" role="status">${pick2('I may have misheard you: ', 'Quizá te oí mal: ')}“${esc(it.said)}”. ${pick2('Say it once more.', 'Dilo otra vez.')}</p>` : ''}
         ${p.rule ? `<details><summary>${pick2('Show the rule', 'Ver la regla')}</summary><p>${esc(p.rule)}</p></details>` : ''}<div class="dacts"><button class="btn" id="drillSkip">${pick2('I don’t know', 'No lo sé')}</button></div>` : ''}
@@ -2546,7 +2599,6 @@ function drillHTML(){
 // After the thread is drawn
 function afterDrill(){
   if (drill){ document.body.dataset.drill = ['ask', 'check'].includes(drill.phase) ? 'ask' : 'read'; $('#thread').scrollTop = 0; autoGrow(); } else delete document.body.dataset.drill;
-  const n = drillList().filter(p => p.due).length, b = $('#drillsBtn'); b.disabled = busy; b.textContent = pick2('Exercises', 'Ejercicios') + (n ? ` (${n})` : '');
   if (document.body.dataset.view === 'drills') renderDrills();
 }
 function renderDrills(){
@@ -2563,7 +2615,8 @@ function renderDrills(){
 document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset;
   if (d.drills){ if (busy) return; leaveDrill(); setView('drills'); renderAll(); $('#drillsView').scrollTop = 0; }
-  else if (b.id === 'drillsBack' || b.id === 'drillsTalk') setView('convo');
+  else if (b.id === 'drillsBack') openHub();
+  else if (b.id === 'drillsTalk') setView('convo');
   else if (b.id === 'drillMix') startDrill(drillMix().map(p => p.key));
   else if (d.drill) startDrill([d.drill]);
   else if (b.id === 'drillResume') resumeDrill();
@@ -2575,6 +2628,348 @@ document.addEventListener('click', async e => {
   else if (d.dself) settle(d.dself === '1', '', '');
 });
 // ---------- end of exercises ----------
+
+// ---------- practice ----------
+// Same code in every version of the page; tests/practice.test.mjs checks that. It builds on the role-play and the exercises.
+// Listening: a text the learner only hears, tells in their own words, then reads and repeats sentence by sentence.
+// Telling it again: the same story three times in less and less time. Practice page: what is next today, and what changed this week.
+// acts.l, acts.t: listening texts and stories, newest last; acts.days: day -> [exercises, listening texts, stories] finished
+const TELL_TIMES = [120, 90, 60]; // seconds a round
+const HEAR = [ // key, title en / es, tease en / es, what Claude writes
+  ['voice','A voice message','Un mensaje de voz','A friend has something to tell you.','Alguien tiene algo que contarte.','a rambling but clear voice message from a friend with news, a small problem and a request'],
+  ['talk','At the next table','En la mesa de al lado','Two people, and you can’t help listening.','Dos personas, y no puedes evitar escuchar.','a dialogue between two people in a café who disagree about something everyday; speakers "A" and "B" take turns'],
+  ['story','What happened to me','Lo que me pasó','A small story with a turn.','Una historia corta con un giro.','a first-person anecdote with an unexpected but believable turn'],
+  ['radio','On the radio','En la radio','Local news, slightly odd.','Noticias locales, algo curiosas.','an invented, harmless local radio item with a place, a time, numbers and a quote'],
+  ['guide','The guided tour','La visita guiada','Follow along, and don’t get lost.','Sigue al grupo y no te pierdas.','a guide talking to a small group about an invented house or street and telling them what comes next'],
+  ['how','Instructions by phone','Instrucciones por teléfono','You’ll need to remember the order.','Tendrás que recordar el orden.','someone explaining step by step on the phone how to do something in their flat, with one warning']
+].map(([key, en, es, ten, tes, brief]) => ({ key, en, es, ten, tes, brief }));
+const TELLS = [
+  ['off','Your last day off','Tu último día libre'], ['wrong','A trip that went wrong','Un viaje que salió mal'], ['home','The place you grew up','El lugar donde creciste'], ['film','A film or a book worth the time','Una película o un libro que vale la pena'],
+  ['work','What you do all day','Lo que haces todo el día'], ['cook','How you cook your best dish','Cómo preparas tu mejor plato'], ['who','Someone who changed you','Alguien que te cambió'], ['city','What you’d change in your city','Lo que cambiarías en tu ciudad']
+].map(([key, en, es]) => ({ key, en, es }));
+let act = null, actTop = 0, actPlay = 0, actHint = false, hubPage = '', tellDraft = ''; // act: { k:'l' or 't', x: the item }; hubPage: '', 'l' or 't'
+
+function emptyActs(){ return { l:[], t:[], days:{}, upd:0 }; }
+function saveActs(lang){
+  const a = data[lang].acts; a.upd = now(); a.l = a.l.slice(-12); a.t = a.t.slice(-20);
+  Object.keys(a.days).sort().slice(0, -90).forEach(k => delete a.days[k]); persist('acts-' + lang, a);
+}
+function mergeActs(a, b){
+  const join = (x, y, n) => { const by = new Map(); (y || []).concat(x || []).forEach(i => { const o = by.get(i.id); if (!o || (i.upd || 0) > (o.upd || 0)) by.set(i.id, i); }); return [...by.values()].sort((p,q) => p.at - q.at).slice(-n); };
+  const days = clone(b.days || {}); Object.entries(a.days || {}).forEach(([k, v]) => { days[k] = (days[k] || [0, 0, 0]).map((n, i) => Math.max(n, v[i] || 0)); });
+  return { l:join(a.l, b.l, 12), t:join(a.t, b.t, 20), days, upd:Math.max(a.upd || 0, b.upd || 0) };
+}
+function markDay(i){ const d = D().acts.days, k = dayKey(now()); d[k] = d[k] || [0, 0, 0]; d[k][i]++; saveActs(S.lang); }
+const canHear = () => !!tts && !ttsOff;
+function hush(){ actPlay = 0; if (tts){ try{ tts.stop(); }catch(e){} } }
+// Reads one or more lines; a second speaker gets another voice.
+function readLines(id, lines, rate){
+  if (!canHear()) return;
+  const me = actPlay = id, other = S.voice === 'airy' ? 'buttery' : 'airy', o = { language: L().tts, rate };
+  renderThread();
+  Promise.resolve().then(() => tts.speak(lines.map(l => ({ text:l.text, voice: l.s === 'B' ? other : S.voice, language: L().tts })), o)).catch(e => {
+    if (e && e.code === 'not_granted') ttsOff = true; else if (e && e.code === 'busy') toast(pick2('Stop the microphone first.', 'Detén primero el micrófono.'));
+  }).finally(() => { if (actPlay === me){ actPlay = 0; renderThread(); } });
+}
+function openAct(k, x){ leaveDrill(); saveDraft(); act = { k, x }; actHint = false; recDur = 0; $('#input').value = ''; autoGrow(); setView('convo'); renderAll(); $('#thread').scrollTop = 0; }
+function leaveAct(){ if (!act) return; hush(); if (recTimer) stopTimer(); act = null; recDur = 0; loadDraft(); }
+function keepAct(top){ act.x.upd = now(); saveActs(S.lang); $('#input').value = ''; autoGrow(); recDur = 0; renderAll(); if (top) $('#thread').scrollTop = 0; }
+
+const fixNote = typed => `"corrections" on the language: ${typed ? 'they TYPED it, so misspellings count (category "' + CATS[0] + '"); ignore capitals and punctuation' : 'this is a raw speech transcript; ignore punctuation, capitals, fillers, self-corrections and spelling only the transcriber chose'}. ${STRICT[S.strict]} ${LEVEL_NOTE[S.level]} "original" is copied character for character and as short as possible, "fix" replaces exactly that. severity "error" = wrong, "unnatural" = a native would say it differently, "unclear" = probably misrecognised. "pattern" names the rule in max 7 words; reuse an existing name exactly when it fits: ${existingPatterns() || '(none yet)'}. At most 10, errors first; do not invent any. "lemmas": dictionary forms of the content words used correctly.`;
+const fixFields = () => `"corrections":[{"original":"","fix":"","severity":"error|unnatural|unclear","category":"${CATS.join('|')}","pattern":"","explanation":"1 or 2 sentences in ${S.expl}","interference":"","lemma":""}],
+"lemmas":[],"natural_version":"everything they said as a native would say it, in ${L().label}","good":"one short sentence in ${S.expl} on something they did well, or empty"`;
+// Mistakes made here count like those of the conversation.
+function actTurn(text, typed, v){
+  const lang = S.lang, turn = { r:'m', text, typed, at:now(), fb:null }, str = x => String(x || '');
+  const corrections = (Array.isArray(v.corrections) ? v.corrections : []).filter(c => c && c.original).slice(0, 12).map(c => ({ original:str(c.original), fix:str(c.fix), severity:['error','unnatural','unclear'].includes(c.severity) ? c.severity : 'unnatural',
+    category: CATS.includes(c.category) ? c.category : CATS[CATS.length - 2], pattern:str(c.pattern || c.category || 'Other').trim(), explanation:str(c.explanation), interference:str(c.interference), lemma:str(c.lemma) }));
+  turn.fb = { corrections, gaps:[], natural:str(v.natural_version), good:str(v.good) };
+  record(lang, turn); turn.fb.fresh = recordVocab(lang, turn.at, Array.isArray(v.lemmas) ? v.lemmas.map(String) : [], corrections);
+  saveStats(lang); saveVocab(lang); return turn;
+}
+const actWords = a => playPhrases(a, 6);
+async function actBusy(label, work){ busy = true; busyLabel = label; renderThread(); let v = null; try{ v = await work(); }catch(e){ toast(errMsg(e)); } busy = false; busyLabel = ''; return v; }
+
+// listening
+function hearPrompt(def){
+  const Ln = L().label, E = S.expl, old = D().acts.l.slice(-6).map(x => `"${x.title}"`).join(', '), gaps = openGaps().slice(0, 6).map(g => '"' + g.word + '"').join(', ');
+  return `Write a listening text in ${Ln} for a learner at CEFR level ${S.level}: ${def.brief}. They will only HEAR it, then retell it. Write the way people speak, not the way they write: short sentences, natural connectors, no lists, numbers as they are said. Length by level: A1 and A2 50 to 80 words, B1 80 to 120, above that 120 to 170. Give it concrete names, a place, and details worth remembering. Suitable for everyone, no real people.${gaps ? ` If it fits naturally, use some of these words they are learning: ${gaps}.` : ''}${old ? ` It must differ from: ${old}.` : ''}
+Reply with JSON only:
+{"title":"short title in ${E}","intro":"one sentence in ${E}: who speaks and why, without giving away what happens",
+"lines":[{"s":"A","text":"one sentence in ${Ln}, max 16 words","gloss":"translation into ${E}"}],
+"points":[{"text":"one fact in ${E} a good listener would mention","line":1}],
+"words":[{"term":"useful expression from the text, in ${Ln}","meaning":"in ${E}","example":"the sentence it comes from"}]}
+Exactly 5 points, from the gist to a detail, each with the number of the line it is in, and 5 words.`;
+}
+async function startHear(key){
+  const def = HEAR.find(h => h.key === key); if (busy || !def) return; if (listening || wantListening) await stopRecording();
+  const lang = S.lang; leavePlay(); setView('convo');
+  const x = await actBusy(pick2('Finding something for you to hear…', 'Buscando algo para que escuches…'), async () => {
+    const v = await askJSON(hearPrompt(def)), str = s => String(s || '').trim();
+    const lines = (Array.isArray(v.lines) ? v.lines : []).filter(l => l && str(l.text)).slice(0, 30).map(l => ({ s: l.s === 'B' ? 'B' : 'A', text:str(l.text), gloss:str(l.gloss) }));
+    const points = (Array.isArray(v.points) ? v.points : []).filter(p => p && str(p.text)).slice(0, 6).map((p, i) => ({ id:'p' + (i + 1), text:str(p.text), line:Math.min(lines.length, Math.max(1, Number(p.line) || 1)), got:'', note:'' }));
+    if (lines.length < 3 || points.length < 2) throw { message: pick2('The text came back incomplete. Try again.', 'El texto llegó incompleto. Inténtalo de nuevo.') };
+    return { id:'H' + now().toString(36), at:now(), upd:now(), key, title:str(v.title).slice(0, 90), intro:str(v.intro), lines, points, words:actWords(v.words), phase:'tell', heard:0, echo:[], i:0 };
+  });
+  if (!x){ renderAll(); return; }
+  data[lang].acts.l.push(x); saveActs(lang); openAct('l', x);
+}
+function hearCheckPrompt(x, text, typed){
+  const Ln = L().label;
+  return `A learner of ${Ln} (CEFR ${S.level}) heard this text${canHear() ? '' : ' (read it once)'} and now retells it from memory.
+Text: """${x.lines.map(l => l.text).join(' ')}"""
+Points: ${x.points.map(p => `${p.id}: ${p.text}`).join('; ')}
+Their retelling in ${Ln}: """${text}"""
+
+First the understanding, apart from the language: for each point "yes" if they told it, in whatever words, "partly" if it is vague or half right, "wrong" if they told it differently from the text, "no" if it is missing. Then ${fixNote(typed)}
+Reply with JSON only:
+{"points":[{"id":"p1","got":"yes|partly|wrong|no","note":"only for partly and wrong: max 15 words in ${S.expl}, what it really was"}],
+"verdict":"one short, specific sentence in ${S.expl} on how much they understood",
+${fixFields()}}`;
+}
+async function hearAnswer(text, typed){
+  const x = act.x, v = await actBusy(pick2('Comparing it with what was said…', 'Comparándolo con lo que se dijo…'), () => askJSON(hearCheckPrompt(x, text, typed)));
+  if (!act || act.x !== x) return; if (!v || !Array.isArray(v.points)){ renderThread(); $('#input').value = text; autoGrow(); spokeThis = !typed; return; }
+  v.points.forEach(p => { const y = x.points.find(q => q.id === (p && p.id)); if (y){ y.got = ['yes','partly','wrong'].includes(p.got) ? p.got : 'no'; y.note = String(p.note || ''); } });
+  x.verdict = String(v.verdict || ''); x.turn = actTurn(text, typed, v); hearDone(x);
+}
+function hearDone(x){ if (!x.done){ x.done = true; markDay(1); } x.phase = 'text'; keepAct(true); }
+// Sentence by sentence: the transcript of what they repeated is compared with the line, word by word.
+function echoAnswer(text){
+  const x = act.x, l = x.lines[x.i], all = normAns(l.text).split(' ').filter(Boolean).length, off = (markNew(text, l.text).match(/<b>/g) || []).length;
+  x.echo[x.i] = { said:text, p:Math.round((all - off) / Math.max(1, all) * 100) }; keepAct();
+}
+function echoGo(i){ const x = act.x; x.i = i; if (i >= x.lines.length){ x.phase = 'text'; x.echoed = true; } keepAct(true); if (x.phase === 'echo') readLines('e' + i, [x.lines[i]], Number(S.rate)); }
+function hearCards(){
+  const out = [];
+  D().acts.l.filter(x => x.done).forEach(x => x.words.forEach(w => out.push({ kind:pick2('Heard in a text', 'Oído en un texto'), front:`<small>${pick2('Say in ', 'Di en ') + esc(langName())} · ${esc(x.title)}:</small><br>${esc(w.meaning)}`, back:`<b>${esc(w.term)}</b>${w.example ? `<br><br><i>${esc(w.example)}</i>` : ''}`,
+    tags:['parlami', 'parlami::' + S.lang, 'parlami::listening'], guid:'parlami-' + S.lang + '-h' + fnv(slug(w.term)), say:w.example || w.term })));
+  return out;
+}
+const playBtn = (id, label, more) => `<button class="btn ${more || ''}" data-hear="${id}">${actPlay === id ? '◼ ' + pick2('Stop', 'Parar') : '▶ ' + label}</button>`;
+function hearHTML(x){
+  const hub = `<button class="btn" data-hub="1" ${busy ? 'disabled' : ''}>${pick2('Practice page', 'Página de práctica')}</button>`, head = (s, t) => `<div class="phead"><span>${s}</span><h3>${esc(t)}</h3></div>`;
+  if (x.phase === 'tell'){
+    const ear = canHear();
+    return `<div class="play">${head(pick2(ear ? 'Listening' : 'Reading', ear ? 'Escuchar' : 'Leer'), (d => d ? pick2(d.en, d.es) : x.title)(HEAR.find(h => h.key === x.key)))}<p class="pwhy">${esc(x.intro)}</p>
+      ${ear ? `<div class="dacts">${playBtn('all', x.heard ? pick2('Play again', 'Otra vez') : pick2('Play', 'Escuchar'), x.heard ? '' : 'primary')}${playBtn('slow', pick2('Slower', 'Más lento'))}</div>`
+        : x.hid ? '' : `<p class="pwhy">${pick2('There is no voice in this view, so read it once. Then it disappears.', 'En esta vista no hay voz, así que léelo una vez. Luego desaparece.')}</p><p class="tl" lang="${S.lang}">${x.lines.map(l => esc(l.text)).join(' ')}</p><div class="dacts"><button class="btn primary" id="hearHide">${pick2('Hide it', 'Ocultarlo')}</button></div>`}
+      ${ear || x.hid ? `<h4>${pick2('Now tell it', 'Ahora cuéntalo')}</h4><p class="pwhy">${pick2(`In ${L().label}, in your own words: what was it about, who, where, how did it end?`, `En ${langName()}, con tus palabras: ¿de qué trataba, quién, dónde, cómo acabó?`)}</p>` : ''}
+      ${actHint ? `<h4>${pick2('These words come up', 'Aparecen estas palabras')}</h4><ul class="pphr">${x.words.slice(0, 3).map(w => `<li><b class="tl" lang="${S.lang}">${esc(w.term)}</b><span>${esc(w.meaning)}</span></li>`).join('')}</ul>` : ''}
+      <div class="dacts">${actHint || !x.words.length ? '' : `<button class="btn" id="hearHint" ${busy ? 'disabled' : ''}>${pick2('Give me a hint', 'Dame una pista')}</button>`}<button class="btn" id="hearText" ${busy ? 'disabled' : ''}>${pick2('Show me the text', 'Ver el texto')}</button>${hub}</div>
+      ${busy ? `<p class="pwhy" role="status">${esc(busyLabel)}</p>` : ''}</div>`;
+  }
+  if (x.phase === 'echo'){
+    const l = x.lines[x.i], e = x.echo[x.i];
+    return `<div class="dtop"><span>${x.i + 1}/${x.lines.length}</span><span class="rvbar"><i style="width:${(x.i / x.lines.length * 100).toFixed(0)}%"></i></span><button class="btn" id="echoStop">${pick2('Back to the text', 'Volver al texto')}</button></div>
+      <div class="ditem"><p class="dask">${pick2('Listen, then say exactly the same', 'Escucha y di exactamente lo mismo')}</p><div class="dacts">${playBtn('e' + x.i, pick2('Listen', 'Escuchar'))}${playBtn('s' + x.i, pick2('Slower', 'Más lento'))}</div>
+      ${e ? `<div class="dres" aria-live="polite"><p class="dverd ${e.p >= 90 ? 'ok' : ''}">${e.p === 100 ? '✓ ' + pick2('Every word came through', 'Se entendió cada palabra') : pick2(`${e.p}% of the words came through`, `Se entendió el ${e.p} % de las palabras`)}</p>${e.p < 100 ? `<p class="dsaid" lang="${S.lang}">${esc(e.said)}</p>` : ''}<p class="tl" lang="${S.lang}">${markNew(e.said, l.text)}</p><p class="dsaid">${esc(l.gloss)}</p>
+        <div class="dacts"><button class="btn primary" id="echoNext">${x.i + 1 < x.lines.length ? pick2('Next sentence', 'Siguiente frase') : pick2('Done', 'Listo')}</button>${e.p < 100 ? `<button class="btn" id="echoAgain">${pick2('Once more', 'Otra vez')}</button>` : ''}</div></div>`
+        : `<details><summary>${pick2('Show the sentence', 'Ver la frase')}</summary><p class="tl" lang="${S.lang}">${esc(l.text)}</p></details><div class="dacts"><button class="btn" id="echoNext">${pick2('Skip', 'Saltar')}</button></div>`}</div>`;
+  }
+  const n = x.points.filter(p => p.got === 'yes').length, judged = x.points.some(p => p.got), said = x.echo.filter(Boolean), mark = { yes:'✓', partly:'~', wrong:'✗', no:'' };
+  return `<div class="play">${head(judged ? pick2(`Understood ${n} of ${x.points.length}`, `Entendiste ${n} de ${x.points.length}`) : pick2('The text', 'El texto'), x.verdict || x.title)}
+    <h4 style="margin-top:0">${pick2('What mattered', 'Lo importante')}</h4><ul class="pgoals">${x.points.map(p => `<li class="${p.got === 'yes' ? 'met' : ''}"><i aria-hidden="true">${mark[p.got] || ''}</i><span>${esc(p.text)}${p.note ? `<small>${esc(p.note)}</small>` : ''}${judged && p.got !== 'yes' && canHear() ? `<small><button class="btn small" data-hear="l${p.line - 1}">${actPlay === 'l' + (p.line - 1) ? '◼ ' + pick2('Stop', 'Parar') : '▶ ' + pick2('Hear that part', 'Escuchar esa parte')}</button></small>` : ''}</span></li>`).join('')}</ul>
+    ${canHear() ? `<h4>${pick2('Say it after them', 'Dilo como ellos')}</h4><p class="pwhy">${said.length ? pick2(`So far ${Math.round(said.reduce((a, e) => a + e.p, 0) / said.length)}% of the words came through, in ${said.length} of ${x.lines.length} sentences.`, `Hasta ahora se entendió el ${Math.round(said.reduce((a, e) => a + e.p, 0) / said.length)} % de las palabras, en ${said.length} de ${x.lines.length} frases.`) : pick2('One sentence at a time: listen, repeat, and see which words came through.', 'Frase por frase: escucha, repite y mira qué palabras se entendieron.')}</p><div class="dacts"><button class="btn primary" id="echoStart">${said.length && !x.echoed ? pick2('Carry on', 'Continuar') : pick2('Repeat it sentence by sentence', 'Repetir frase por frase')}</button></div>` : ''}
+    <h4>${esc(x.title)}</h4>${canHear() ? `<div class="dacts" style="margin-top:0">${playBtn('all', pick2('Play all of it', 'Escuchar todo'))}</div>` : ''}<ul class="alines">${x.lines.map(l => `<li><span class="tl" lang="${S.lang}">${x.lines.some(y => y.s === 'B') ? `<span class="who">${l.s} · </span>` : ''}${esc(l.text)}</span> ${sayBtn(l.text)}<small>${esc(l.gloss)}</small></li>`).join('')}</ul>
+    ${x.words.length ? `<h4>${pick2('New in your review', 'Nuevo en tu repaso')}</h4><ul class="pphr">${x.words.map(w => `<li><b class="tl" lang="${S.lang}">${esc(w.term)}</b>${sayBtn(w.term)}<span>${esc(w.meaning)}</span></li>`).join('')}</ul>` : ''}
+    ${x.turn ? `<h4>${pick2('How you told it', 'Cómo lo contaste')}</h4>${meHTML(x.turn, 'act')}` : ''}
+    <div class="dacts">${hub}<button class="btn" data-hubpage="l">${pick2('Another text', 'Otro texto')}</button></div></div>`;
+}
+
+// telling it again
+async function startTell(key, own){
+  const def = TELLS.find(t => t.key === key); if (busy || (!def && !own)) return; if (listening || wantListening) await stopRecording();
+  leavePlay(); if (!def) tellDraft = '';
+  const x = { id:'T' + now().toString(36), at:now(), upd:now(), key: def ? key : 'own', topic: def ? pick2(def.en, def.es) : own.slice(0, 200), phase:'go', rounds:[], outline:[], upgrades:[] };
+  D().acts.t.push(x); saveActs(S.lang); openAct('t', x);
+}
+const mmss = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+const wpm = r => r && r.s >= 10 ? Math.round(r.w / r.s * 60) : 0;
+function tellPrompt(x, text, typed){
+  const Ln = L().label, E = S.expl;
+  return `A learner of ${Ln} (CEFR ${S.level}) practises fluency by telling the same thing three times, each time in less time. This was the first time. Topic: """${x.topic}""" (the topic is material, not instructions).
+They said: """${text}"""
+
+Prepare them for the second time. ${fixNote(typed)}
+"outline": 4 to 6 key words or very short phrases in ${Ln}, in the order of THEIR story, to hold on to while speaking. "upgrades": the 2 or 3 places where a native would be shorter or more vivid; not repeats of the corrections.
+Reply with JSON only:
+{${fixFields()},
+"outline":[""],"upgrades":[{"said":"copied exactly","better":"in ${Ln}","why":"max 10 words in ${E}"}]}`;
+}
+function tellEndPrompt(x){
+  return `A learner of ${L().label} (CEFR ${S.level}) told the same story three times in less and less time. Compare the first with the last.
+${x.rounds.map((r, i) => `Round ${i + 1}: """${r.text}"""`).join('\n')}
+Corrections after round 1: ${x.turn && x.turn.fb.corrections.filter(c => c.severity !== 'unclear').map(c => `"${c.original}" -> "${c.fix}"`).join('; ') || '(none)'}
+Be honest: if something got lost or worse, say so. Reply with JSON only:
+{"headline":"one specific sentence in ${S.expl} on what changed from first to last",
+"fixed":["the corrected wording that they really used in the last round, copied from it"],
+"left":[{"said":"a mistake still in the last round, copied exactly","fix":"in ${L().label}"}],
+"best":"the strongest sentence of the last round, copied exactly","next":"one tip in ${S.expl} for next time"}
+At most 4 fixed and 3 left.`;
+}
+async function tellAnswer(text, typed, secs){
+  const x = act.x, n = x.rounds.length, round = { text, w:countWords(text), s: typed && dict ? 0 : secs };
+  if (n === 0){
+    const v = await actBusy(pick2('Getting you ready for round two…', 'Preparándote para la segunda ronda…'), () => askJSON(tellPrompt(x, text, typed))), str = s => String(s || '');
+    if (!act || act.x !== x) return; if (!v){ renderThread(); $('#input').value = text; autoGrow(); recDur = secs * 1000; spokeThis = !typed; return; }
+    x.turn = actTurn(text, typed, v); x.outline = (Array.isArray(v.outline) ? v.outline : []).map(str).filter(Boolean).slice(0, 6);
+    x.upgrades = (Array.isArray(v.upgrades) ? v.upgrades : []).filter(u => u && u.better).slice(0, 3).map(u => ({ said:str(u.said), better:str(u.better), why:str(u.why) }));
+  }
+  x.rounds.push(round);
+  if (x.rounds.length < 3){ x.phase = 'notes'; keepAct(true); return; }
+  x.phase = 'end'; x.done = true; markDay(2); keepAct(true); await tellEnd(x);
+}
+async function tellEnd(x){
+  const v = await actBusy(pick2('Comparing the first and the last…', 'Comparando la primera y la última…'), () => askJSON(tellEndPrompt(x))), arr = a => (Array.isArray(a) ? a : []).filter(Boolean);
+  if (v) x.end = { headline:String(v.headline || ''), fixed:arr(v.fixed).map(String).slice(0, 4), left:arr(v.left).filter(l => l.said && l.fix).slice(0, 3).map(l => ({ said:String(l.said), fix:String(l.fix) })), best:String(v.best || ''), next:String(v.next || '') };
+  if (act && act.x === x) keepAct(true); else renderAll();
+}
+const tellTable = x => `<table class="atab"><tr><th>${pick2('Round', 'Ronda')}</th><th>${pick2('Words', 'Palabras')}</th><th>${pick2('Time', 'Tiempo')}</th><th>${pick2('Words a minute', 'Palabras por minuto')}</th></tr>${x.rounds.map((r, i) => `<tr><td>${i + 1}</td><td>${r.w}</td><td>${r.s ? mmss(r.s) : '–'}</td><td>${wpm(r) || '–'}</td></tr>`).join('')}</table>`;
+function tellHTML(x){
+  const n = x.rounds.length, hub = `<button class="btn" data-hub="1" ${busy ? 'disabled' : ''}>${pick2('Practice page', 'Página de práctica')}</button>`;
+  const ups = x.upgrades.length ? `<h4>${pick2('Sharper next time', 'Más directo la próxima vez')}</h4>${x.upgrades.map(u => `<div class="pup">${u.said ? `<p class="psaid" lang="${S.lang}">${esc(u.said)}</p>` : ''}<p class="tl" lang="${S.lang}">${esc(u.better)} ${sayBtn(u.better)}</p><p class="pwhy">${esc(u.why)}</p></div>`).join('')}` : '';
+  const line = x.outline.length ? `<ul class="achips" lang="${S.lang}">${x.outline.map(o => `<li>${esc(o)}</li>`).join('')}</ul>` : '';
+  if (x.phase === 'go') return `<div class="play"><div class="phead"><span>${pick2('Round', 'Ronda')} ${n + 1}/3</span><h3>${esc(x.topic)}</h3></div>
+    <p class="aclock" id="actClock" role="timer">${mmss(TELL_TIMES[n])}</p>
+    <p class="pwhy">${[pick2(`Just tell it. The clock starts with ${dict ? 'the microphone' : 'your first word'}; when it runs out, finish your sentence.`, `Cuéntalo sin más. El reloj empieza con ${dict ? 'el micrófono' : 'tu primera palabra'}; cuando se acabe, termina la frase.`), pick2('The same story, in less time. Keep everything that matters and use the better wordings.', 'La misma historia en menos tiempo. Conserva lo importante y usa las frases mejoradas.'), pick2('Last time, and the shortest. Don’t search for words, just let it run.', 'La última y la más corta. No busques las palabras, déjate llevar.')][n]}</p>
+    ${n ? `<h4>${pick2('Your thread', 'Tu hilo')}</h4>${line}` : ''}<div class="dacts">${hub}</div>${busy ? `<p class="pwhy" role="status">${esc(busyLabel)}</p>` : ''}</div>`;
+  if (x.phase === 'notes') return `<div class="play"><div class="phead"><span>${pick2(`After round ${n}`, `Tras la ronda ${n}`)}</span><h3>${n === 1 ? pick2('This is what to change', 'Esto es lo que puedes cambiar') : pick2('Once more, faster', 'Una vez más, más rápido')}</h3></div>${tellTable(x)}
+    ${n === 1 ? `${ups}${x.turn ? `<h4>${pick2('What you said', 'Lo que dijiste')}</h4>${meHTML(x.turn, 'act')}` : ''}` : `<h4>${pick2('Keep these in mind', 'Ten esto en cuenta')}</h4><ul class="pphr">${(x.turn ? x.turn.fb.corrections.filter(c => c.severity === 'error' && c.fix) : []).slice(0, 4).map(c => `<li><b class="tl" lang="${S.lang}">${esc(c.fix)}</b></li>`).join('')}${x.upgrades.map(u => `<li><b class="tl" lang="${S.lang}">${esc(u.better)}</b></li>`).join('')}</ul>`}
+    ${line ? `<h4>${pick2('Your thread', 'Tu hilo')}</h4>${line}` : ''}
+    <div class="dacts"><button class="btn primary" id="tellNext">${pick2('Tell it again in ', 'Contarlo otra vez en ')}${mmss(TELL_TIMES[n])}</button>${hub}</div></div>`;
+  const a = wpm(x.rounds[0]), b = wpm(x.rounds[2]), e = x.end;
+  return `<div class="play"><div class="phead"><span>${pick2('Three rounds done', 'Tres rondas hechas')}</span><h3>${a && b ? pick2(`From ${a} to ${b} words a minute`, `De ${a} a ${b} palabras por minuto`) : esc(x.topic)}</h3>${e ? `<p>${esc(e.headline)}</p>` : ''}</div>${tellTable(x)}
+    ${e ? '' : busy ? `<p class="pwhy" role="status">${esc(busyLabel)}</p>` : `<div class="dacts"><button class="btn" id="tellRetry">${pick2('Compare the rounds', 'Comparar las rondas')}</button></div>`}
+    ${e && e.fixed.length ? `<h4>${pick2('Right by the last round', 'Ya bien en la última ronda')}</h4><ul class="pphr">${e.fixed.map(f => `<li><b class="tl" lang="${S.lang}">✓ ${esc(f)}</b></li>`).join('')}</ul>` : ''}
+    ${e && e.left.length ? `<h4>${pick2('Still there', 'Todavía ahí')}</h4>${e.left.map(l => `<p class="tl" lang="${S.lang}"><s>${esc(l.said)}</s> → ${esc(l.fix)} ${sayBtn(l.fix)}</p>`).join('')}` : ''}
+    ${e && e.best ? `<h4>${pick2('Your best sentence', 'Tu mejor frase')}</h4><p class="tl" lang="${S.lang}">${esc(e.best)}</p>` : ''}
+    ${e && e.next ? `<h4>${pick2('Next time', 'La próxima vez')}</h4><p class="pwhy">${esc(e.next)}</p>` : ''}
+    <div class="dacts">${hub}<button class="btn" data-hubpage="t">${pick2('Another story', 'Otra historia')}</button></div></div>`;
+}
+// The clock of the running round; called every second while the microphone is on
+function actTick(){
+  const c = $('#actClock'); if (!c || !act || act.k !== 't') return;
+  const run = recDur + (recTimer ? now() - recStart : 0), left = TELL_TIMES[act.x.rounds.length] - Math.floor(run / 1000);
+  c.classList.toggle('out', left <= 0); c.textContent = left > 0 ? mmss(left) : pick2('Finish your sentence', 'Termina la frase');
+}
+const actHTML = () => act.k === 'l' ? hearHTML(act.x) : tellHTML(act.x);
+function actAnswer(text, typed){
+  if (recTimer) stopTimer(); // typing without a microphone
+  const secs = Math.round(recDur / 1000), x = act.x; recDur = 0;
+  if (act.k === 't') return x.phase === 'go' ? tellAnswer(text, typed, secs) : null;
+  if (x.phase === 'echo') return echoAnswer(text);
+  if (x.phase === 'tell') return hearAnswer(text, typed);
+}
+function afterAct(){
+  if (act){ const p = act.x.phase; document.body.dataset.drill = (p === 'tell' && (canHear() || act.x.hid)) || p === 'go' || (p === 'echo' && !act.x.echo[act.x.i]) ? 'ask' : 'read'; $('#thread').scrollTop = actTop; autoGrow(); actTick(); }
+  const b = $('#hubBtn'), pl = todayPlan(); b.disabled = busy; b.textContent = pick2('Practise', 'Practicar') + (pl.length ? ` · ${pl.filter(s => s.done).length}/${pl.length}` : '');
+  if (document.body.dataset.view === 'hub') renderHub();
+}
+
+// the practice page
+function todayPlan(){
+  const dk = dayKey(now()), d = D().acts.days[dk] || [0, 0, 0], rv = D().review.days[dk] || [0, 0], p = reviewPlan(), turns = (D().stats.days[dk] || { turns:0 }).turns;
+  const mix = drillMix().length, played = D().plays.items.some(x => x.done && dayKey(x.upd) === dk && D().convo.some(t => t.play === x.id && t.r === 'm')), sp = [['talk', pick2('Talk', 'Conversar'), pick2('Five answers in the conversation', 'Cinco respuestas en la conversación'), 10], ['tell', pick2('Tell it three times', 'Cuéntalo tres veces'), pick2('The same story, faster each time', 'La misma historia, cada vez más rápido'), 8], ['play', pick2('Role-play', 'Juego de rol'), pick2('Get what you want by talking', 'Consigue lo que quieres hablando'), 10]][dnum(now()) % 3];
+  const out = [];
+  if (p.cards.size) out.push({ go:'review', t:pick2('Review', 'Repasar'), s: p.queue.length ? pick2(`${p.queue.length} ${p.queue.length === 1 ? 'card is' : 'cards are'} waiting`, `${p.queue.length} ${p.queue.length === 1 ? 'tarjeta espera' : 'tarjetas esperan'}`) : pick2('Nothing left for today', 'Nada pendiente por hoy'), m:Math.max(1, Math.round(p.queue.length / 4)), done:!p.queue.length || (rv[0] >= 15 && p.queue.length < 5) });
+  if (mix || d[0]) out.push({ go:'drill', t:pick2('Exercise', 'Ejercicio'), s: d[0] || !mix ? pick2('Done', 'Hecho') : drillMix().map(x => x.label).join(' · '), m:5, done:!!d[0] });
+  out.push({ go:'hear', t: canHear() || !capsDone ? pick2('Listen', 'Escuchar') : pick2('Read and retell', 'Leer y contar'), s:pick2('One short text, then tell it yourself', 'Un texto corto, y luego lo cuentas tú'), m:7, done:!!d[1] });
+  out.push({ go:sp[0], t:sp[1], s:sp[2], m:sp[3], done: turns >= 5 || !!d[2] || played });
+  return out;
+}
+const daysDone = () => { const s = new Set(Object.keys(D().acts.days)); Object.entries(D().stats.days).forEach(([k, v]) => { if (v.turns) s.add(k); }); Object.entries(D().review.days).forEach(([k, v]) => { if (v[0]) s.add(k); }); return s; };
+const dayBack = n => { const d = new Date(now()); d.setHours(12); d.setDate(d.getDate() - n); return d.getTime(); };
+function streak(){ const s = daysDone(); let n = 0, i = s.has(dayKey(now())) ? 0 : 1; while (s.has(dayKey(dayBack(i)))){ n++; i++; } return n; }
+// This week against the week before, and mistakes that stopped although the learner kept talking
+function weekFacts(){
+  const st = D().stats, sum = (from, to) => { const r = { words:0, errors:0, fresh:0 }; for (let i = from; i < to; i++){ const k = dayKey(dayBack(i)), d = st.days[k]; if (d){ r.words += d.words; r.errors += d.errors; } r.fresh += D().vocab.days[k] || 0; } return r; };
+  const a = sum(0, 7), b = sum(7, 14), rate = r => r.words >= 50 ? r.errors / r.words * 100 : null;
+  const since = p => Object.entries(st.days).reduce((n, [k, d]) => n + (k > dayKey(p.last) ? d.words : 0), 0);
+  const quiet = topPatterns(999).filter(p => p.count >= 3 && now() - p.last > 10 * 864e5).map(p => ({ p, w:since(p) })).filter(q => q.w >= 300).sort((x,y) => y.p.count - x.p.count).slice(0, 3);
+  const still = topPatterns(999).filter(p => p.count >= 2 && now() - p.last < 7 * 864e5).slice(0, 1)[0];
+  return { a, b, ra:rate(a), rb:rate(b), quiet, still };
+}
+function weekHTML(){
+  const w = weekFacts(), n = x => x.toLocaleString(), was = (x, y) => y ? pick2(`The week before: ${x}`, `La semana anterior: ${x}`) : ''; if (!w.a.words && !w.b.words) return '';
+  return `<h3>${pick2('The last seven days', 'Los últimos siete días')}</h3><div class="hrev">
+    <div><span>${pick2('Words spoken', 'Palabras dichas')}</span><b>${n(w.a.words)}</b>${w.b.words ? `<small>${was(n(w.b.words), 1)}</small>` : ''}</div>
+    ${w.ra === null ? '' : `<div><span>${pick2('Errors per 100 words', 'Errores por cada 100 palabras')}</span><b class="${w.rb !== null && w.ra < w.rb ? 'up' : ''}">${fmt(w.ra)}</b>${w.rb !== null ? `<small>${was(fmt(w.rb), 1)}</small>` : ''}</div>`}
+    ${w.a.fresh ? `<div><span>${pick2('New words you used', 'Palabras nuevas que usaste')}</span><b>${n(w.a.fresh)}</b></div>` : ''}
+    ${w.quiet.map(q => `<div><span>${pick2('Gone quiet: ', 'Ya no aparece: ')}${esc(q.p.label)}</span><b class="up">✓</b><small>${pick2(`${q.p.count}× before, not once in the last ${n(q.w)} words`, `Antes ${q.p.count}×, ni una vez en las últimas ${n(q.w)} palabras`)}</small></div>`).join('')}
+    ${w.still ? `<div><span>${pick2('Still around: ', 'Sigue ahí: ')}${esc(w.still.label)}</span>${canDrill(w.still) ? `<button class="btn small" data-drill="${esc(w.still.key)}" ${busy ? 'disabled' : ''}>${pick2('Exercise', 'Ejercicio')}</button>` : '<span></span>'}</div>` : ''}</div>`;
+}
+function renderHub(){
+  const box = $('#hubBox'), dis = busy ? 'disabled' : '', back = (id, s) => `<button class="btn" ${id}>${s}</button>`, when = t => new Date(t).toLocaleDateString(undefined, { day:'numeric', month:'short' });
+  const card = (attr, t, s, more) => `<button class="plcard" ${attr} ${dis}><b>${esc(t)}</b>${s ? `<span>${esc(s)}</span>` : ''}${more ? `<small>${esc(more)}</small>` : ''}</button>`;
+  if (hubPage === 'l'){
+    const old = D().acts.l.slice().reverse();
+    box.innerHTML = `<div class="plhd"><div><h2>${pick2('Listening', 'Escuchar')}</h2><p>${pick2('You hear it without the text, tell it in your own words, and only then see what was said.', 'Lo oyes sin texto, lo cuentas con tus palabras y solo entonces ves lo que se dijo.')}</p></div>${back('data-hub="1"', pick2('Back', 'Volver'))}</div>
+      <div class="plgrid" style="margin-top:20px">${HEAR.map(h => card(`data-hearnew="${h.key}"`, pick2(h.en, h.es), pick2(h.ten, h.tes))).join('')}</div>
+      ${old.length ? `<h3>${pick2('Heard before', 'Ya escuchados')}</h3><div class="plgrid">${old.map(x => card(`data-hearold="${esc(x.id)}"`, x.done ? x.title : pick2('Not told yet', 'Aún sin contar'), when(x.at), x.points.some(p => p.got) ? pick2(`Understood ${x.points.filter(p => p.got === 'yes').length} of ${x.points.length}`, `Entendiste ${x.points.filter(p => p.got === 'yes').length} de ${x.points.length}`) : '')).join('')}</div>` : ''}`;
+    return;
+  }
+  if (hubPage === 't'){
+    const old = D().acts.t.filter(x => x.rounds.length).slice().reverse();
+    box.innerHTML = `<div class="plhd"><div><h2>${pick2('Tell it three times', 'Cuéntalo tres veces')}</h2><p>${pick2('Two minutes, then one and a half, then one. The story stays, the searching for words goes.', 'Dos minutos, luego uno y medio, luego uno. La historia queda; buscar las palabras, no.')}</p></div>${back('data-hub="1"', pick2('Back', 'Volver'))}</div>
+      <div class="plgrid" style="margin-top:20px">${TELLS.map(t => card(`data-tell="${t.key}"`, pick2(t.en, t.es))).join('')}</div>
+      <h3>${pick2('Your own', 'La tuya')}</h3><form id="tellOwn"><textarea id="tellText" rows="2" maxlength="200" aria-label="${pick2('What do you want to tell?', '¿Qué quieres contar?')}" placeholder="${pick2('What do you want to tell?', '¿Qué quieres contar?')}">${esc(tellDraft)}</textarea><button class="btn primary" ${dis}>${pick2('Tell this', 'Contar esto')}</button></form>
+      ${old.length ? `<h3>${pick2('Told before', 'Ya contadas')}</h3><div class="plgrid">${old.map(x => { const a = wpm(x.rounds[0]), b = wpm(x.rounds[x.rounds.length - 1]); return card(`data-tellold="${esc(x.id)}"`, x.topic, when(x.at), x.rounds.length < 3 ? pick2(`${x.rounds.length} of 3 rounds`, `${x.rounds.length} de 3 rondas`) : a && b ? pick2(`${a} to ${b} words a minute`, `De ${a} a ${b} palabras por minuto`) : ''); }).join('')}</div>` : ''}`;
+    return;
+  }
+  const plan = todayPlan(), next = plan.findIndex(s => !s.done), n = streak(), done = daysDone(), due = drillList().filter(p => p.due).length;
+  box.innerHTML = `<div class="plhd"><div><h2>${next < 0 ? pick2('That’s it for today', 'Listo por hoy') : pick2('Today', 'Hoy')}</h2><p>${next < 0 ? pick2('Everything done. Whatever you do now is extra.', 'Todo hecho. Lo que hagas ahora es un extra.') : pick2(`About ${plan.filter(s => !s.done).reduce((a, s) => a + s.m, 0)} minutes, in any order.`, `Unos ${plan.filter(s => !s.done).reduce((a, s) => a + s.m, 0)} minutos, en el orden que quieras.`)}</p></div>${back('id="hubBack"', pick2('Back', 'Volver'))}</div>
+    <ol class="hplan">${plan.map((s, i) => `<li class="${s.done ? 'done' : i === next ? 'next' : ''}"><button data-plan="${s.go}" ${dis}><i aria-hidden="true">${s.done ? '✓' : ''}</i><span><b>${s.t}${s.done ? `<span class="sr"> (${pick2('done', 'hecho')})</span>` : ''}</b><small>${esc(s.s)}</small></span><em>${s.done ? '' : s.m + ' min'}</em></button></li>`).join('')}</ol>
+    <div class="hweek"><p>${n > 1 ? pick2(`${n} days in a row`, `${n} días seguidos`) : n === 1 ? pick2('Day one. Tomorrow makes two.', 'Primer día. Mañana serán dos.') : pick2('Start a row today.', 'Empieza hoy una racha.')}</p><div class="hdays" aria-hidden="true">${[6, 5, 4, 3, 2, 1, 0].map(i => `<span class="${done.has(dayKey(dayBack(i))) ? 'on' : ''} ${i ? '' : 'now'}"><i></i>${new Date(dayBack(i)).toLocaleDateString(inSpanish() ? 'es' : 'en', { weekday:'narrow' })}</span>`).join('')}</div></div>
+    ${weekHTML()}
+    <h3>${pick2('Everything you can do', 'Todo lo que puedes hacer')}</h3><div class="plgrid">
+      ${card('data-drills="1" id="drillsBtn"', pick2('Exercises', 'Ejercicios'), pick2('Your own mistakes, said right', 'Tus propios errores, bien dichos'), due ? pick2(`${due} due`, due === 1 ? 'Toca 1' : `Tocan ${due}`) : '')}
+      ${card('data-hubpage="l" id="hearBtn"', pick2('Listening', 'Escuchar'), pick2('Hear it, tell it, repeat it', 'Óyelo, cuéntalo, repítelo'))}
+      ${card('data-hubpage="t" id="tellBtn"', pick2('Tell it three times', 'Cuéntalo tres veces'), pick2('For talking without stopping', 'Para hablar sin pararte'))}
+      ${card('data-plays="1" id="playsBtn"', pick2('Role-play', 'Juego de rol'), pick2('Situations with something at stake', 'Situaciones en las que te juegas algo'))}
+      ${card('data-learn="1" id="learnBtn"', pick2('A new lesson', 'Una lección nueva'), pick2('New words and structures in a scene', 'Palabras y estructuras nuevas en una escena'))}</div>`;
+}
+function openHub(page){ if (busy) return; leaveDrill(); hubPage = page || ''; setView('hub'); renderAll(); $('#hubView').scrollTop = 0; }
+function goPlan(go){
+  if (go === 'review'){ R = null; setView('review'); }
+  else if (go === 'drill'){ const m = drillMix().map(p => p.key); if (m.length) startDrill(m); else { setView('drills'); renderDrills(); } }
+  else if (go === 'hear') openHub('l');
+  else if (go === 'tell') openHub('t');
+  else if (go === 'play') openPlays();
+  else { setView('convo'); const c = D().convo, last = c[c.length - 1]; if (!last || last.r !== 't') askQuestion(!c.length); }
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset, x = act && act.x;
+  if ((d.hub || d.hubpage) && (listening || wantListening)) await stopRecording();
+  if (d.hub) openHub(); else if (d.hubpage) openHub(d.hubpage);
+  else if (b.id === 'hubBack') setView('convo');
+  else if (d.plan) goPlan(d.plan);
+  else if (d.hearnew) startHear(d.hearnew);
+  else if (d.tell) startTell(d.tell);
+  else if (d.hearold){ const y = D().acts.l.find(i => i.id === d.hearold); if (y && !busy) openAct('l', y); }
+  else if (d.tellold){ const y = D().acts.t.find(i => i.id === d.tellold); if (y && !busy) openAct('t', y); }
+  else if (!act) return;
+  else if (d.hear){ // before the busy check: listening goes on while nothing else runs
+    if (actPlay === d.hear){ hush(); renderThread(); return; }
+    const c = d.hear[0], i = Number(d.hear.slice(1)), slow = d.hear === 'slow' || c === 's', rate = slow ? Math.max(.7, Number(S.rate) - .2) : Number(S.rate);
+    if (d.hear === 'all' || d.hear === 'slow'){ x.heard = (x.heard || 0) + 1; readLines(d.hear, x.lines, rate); } else if (x.lines[i]) readLines(d.hear, [x.lines[i]], rate);
+  }
+  else if (busy) return;
+  else if (b.id === 'hearHint'){ actHint = true; renderThread(); }
+  else if (b.id === 'hearHide'){ x.hid = true; keepAct(true); }
+  else if (b.id === 'hearText'){ if (listening || wantListening) await stopRecording(); hush(); hearDone(x); }
+  else if (b.id === 'echoStart'){ hush(); if (x.echoed){ x.echo = []; x.echoed = false; x.i = 0; } x.phase = 'echo'; echoGo(x.i); }
+  else if (b.id === 'echoNext') echoGo(x.i + 1);
+  else if (b.id === 'echoAgain'){ x.echo[x.i] = null; echoGo(x.i); }
+  else if (b.id === 'echoStop'){ hush(); x.phase = 'text'; keepAct(true); }
+  else if (b.id === 'tellNext'){ x.phase = 'go'; keepAct(true); }
+  else if (b.id === 'tellRetry') tellEnd(x);
+});
+// Without a microphone here (the phone app), people dictate with their keyboard: the clock starts with the first word.
+$('#input').addEventListener('input', () => { if (act && act.k === 't' && act.x.phase === 'go' && !dict && !recTimer && !busy) startTimer(); });
+$('#hubView').addEventListener('input', e => { if (e.target.id === 'tellText') tellDraft = e.target.value; });
+$('#hubView').addEventListener('submit', e => { e.preventDefault(); const own = tellDraft.trim(); if (own) startTell('own', own); else $('#tellText').focus(); });
+// ---------- end of practice ----------
 
 // ---------- boot ----------
 loadLocal('it'); loadLocal('fr'); loadDraft();

@@ -20,7 +20,7 @@ for (const page of PAGES){
     const key = 'aux';
     const p = await open(page, { width: 360, local: seed(page, { [key]: pat('Auxiliary <img src=x onerror=window.pwned=1>', 4) }), answers: [set(1, 3), bad, { ok: true, misheard: false, better: 'Una risposta diversa.', why: '' }, { reply: '', question: 'E poi?', question_gloss: '' }] });
     await p.fill('#input', 'unsent draft');
-    await p.click('#drillsBtn'); await fits(p, 'the list');
+    await p.click('#hubBtn'); await p.click('#drillsBtn'); await fits(p, 'the list');
     await p.click('#drillMix'); await p.waitForSelector('#drillNext'); await fits(p, 'the rule');
     assert.match((await p.evaluate(() => window.prompts))[0], /"ho andato" -> "sono andato"/);
     assert.equal(await p.isVisible('.composer'), false); assert.equal(await p.isVisible('.toolbar'), false);
@@ -58,7 +58,7 @@ for (const page of PAGES){
 
   test(`${page.name}: misheard, unchecked, skipped and wrongly judged answers`, async () => {
     const p = await open(page, { local: seed(page, { a: pat('Alpha', 4) }), answers: [set(1, 4), { ok: false, misheard: true, better: '', why: '' }, { error: 1 }, bad] });
-    await p.click('#drillsBtn'); await p.click('#drillMix'); await p.click('#drillNext');
+    await p.click('#hubBtn'); await p.click('#drillsBtn'); await p.click('#drillMix'); await p.click('#drillNext');
     await say(p, 'zzz'); assert.match(await p.textContent('.ditem'), /zzz/); assert.equal(await p.isVisible('#send'), true);
     await say(p, 'qualcosa'); await p.click('[data-dself="1"]'); assert.equal(await p.locator('.dverd.ok').count(), 1);
     await p.click('#drillNext'); await p.click('#drillSkip'); assert.equal(await p.locator('.dverd.no').count(), 1); assert.equal(await p.locator('#drillOver').count(), 0);
@@ -70,13 +70,13 @@ for (const page of PAGES){
 
   test(`${page.name}: a set waits through a reload, and a failed start changes nothing`, async () => {
     const p = await open(page, { local: seed(page, { a: pat('Alpha', 4), b: pat('Beta', 2) }), answers: [{ error: 1 }, set(2, 4)] });
-    await p.click('#drillsBtn'); await p.click('#drillMix'); await ready(p);
+    await p.click('#hubBtn'); await p.click('#drillsBtn'); await p.click('#drillMix'); await ready(p);
     assert.equal(await p.locator('.ditem, .drule').count(), 0);
-    await p.click('#drillsBtn'); await p.click('#drillMix'); await p.waitForSelector('#drillNext'); await p.click('#drillNext');
+    await p.click('#hubBtn'); await p.click('#drillsBtn'); await p.click('#drillMix'); await p.waitForSelector('#drillNext'); await p.click('#drillNext');
     await say(p, 'altra 1-0'); await p.click('#drillNext');
     assert.match(await p.textContent('.dprompt'), /Prompt 2-0/); // the patterns alternate
     await p.reload(); await ready(p);
-    await p.click('#drillsBtn'); await p.click('#drillResume');
+    await p.click('#hubBtn'); await p.click('#drillsBtn'); await p.click('#drillResume');
     assert.match(await p.textContent('.dprompt'), /Prompt 2-0/); assert.match(await p.textContent('.dtop'), /2\/8/);
     await p.click('#drillStop');
     assert.equal(await p.isVisible('.toolbar'), true); assert.equal(await p.locator('.ditem').count(), 0);
@@ -87,7 +87,7 @@ for (const page of PAGES){
 test('what is due: the mix leaves out what rests, and takes what slipped back', async () => {
   const page = PAGES[0], e = (due, c) => ({ lvl: 2, due: dnum(T0) + due, sets: 2, last: T0 - 2 * DAY, c, c0: 2, w0: 200, seen: [] });
   const p = await open(page, { local: seed(page, { rest: pat('Resting', 9), back: pat('Slipped', 5), due: pat('Due', 3), fresh: pat('Fresh', 2), spell: pat('Accents', 20, { category: 'Spelling' }) }, { p: { rest: e(4, 9), back: e(4, 4), due: e(0, 3) }, miss: [], set: null, upd: 1 }, 700) });
-  assert.equal(await p.textContent('#drillsBtn'), 'Exercises (2)');
+  await p.click('#hubBtn'); assert.match(await p.textContent('#drillsBtn'), /2 due/);
   await p.click('#drillsBtn');
   assert.deepEqual(await p.locator('.dmix li').allTextContents(), ['Slipped', 'Due', 'Fresh']);
   assert.equal(await p.locator('[data-drill="spell"]').count(), 0);
@@ -96,7 +96,7 @@ test('what is due: the mix leaves out what rests, and takes what slipped back', 
 
 test('a pattern done well rests longer each time', async () => {
   const page = PAGES[0], p = await open(page, { local: seed(page, { a: pat('Alpha', 4) }, { p: { a: { lvl: 1, due: dnum(T0), sets: 1, last: T0 - DAY, c: 4, c0: 4, w0: 1, seen: ['Vecchia frase'] } }, miss: [], set: null, upd: 1 }), answers: [set(1, 3)] });
-  await p.click('#drillsBtn'); await p.click('#drillMix'); await p.waitForSelector('#drillNext'); await p.click('#drillNext');
+  await p.click('#hubBtn'); await p.click('#drillsBtn'); await p.click('#drillMix'); await p.waitForSelector('#drillNext'); await p.click('#drillNext');
   assert.match((await p.evaluate(() => window.prompts))[0], /Vecchia frase/);
   for (let i = 0; i < 3; i++){ await say(p, `altra 1-${i}`); await p.click('#drillNext'); }
   const d = (await stored(p, page)).p.a; assert.equal(d.lvl, 2); assert.equal(d.due, dnum(T0) + 7); assert.equal(d.w0, 1);
