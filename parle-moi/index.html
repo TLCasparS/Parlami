@@ -599,7 +599,7 @@ body[data-view="hub"] .app{display:none}
 .hrev b{font-size:1.15rem;font-weight:600;font-variant-numeric:tabular-nums}
 .hrev small{grid-column:1/-1;color:var(--muted);font-size:.88rem}
 .hrev .up{color:var(--ok)}
-.play .aclock{margin:0 0 10px;font-variant-numeric:tabular-nums;font-size:2.6rem;line-height:1;font-weight:600}
+.play .aclock,.ditem .aclock{margin:0 0 10px;font-variant-numeric:tabular-nums;font-size:2.6rem;line-height:1;font-weight:600}
 .aclock.out{color:var(--unn)}
 .achips{display:flex;flex-wrap:wrap;gap:7px;list-style:none;margin:0;padding:0}
 .achips li{border:1px solid var(--line);border-radius:99px;padding:3px 11px;font-family:var(--display);font-size:1.12rem}
@@ -614,6 +614,27 @@ body[data-view="hub"] .app{display:none}
 .atab th + th,.atab td + td{padding-left:10px}
 .atab th:first-child,.atab td:first-child{text-align:start}
 .play .turn.me{max-width:none}
+/* sounds, quick replies, words in use, speaking check */
+.mpair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mpair button{display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:center;min-height:92px;padding:12px 8px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--ink);overflow-wrap:anywhere}
+.mpair button:hover:not(:disabled){border-color:var(--accent)}
+.mpair b{font-family:var(--display);font-weight:400;font-size:1.6rem;line-height:1.15}
+.mpair small{color:var(--muted);font-size:.88rem}
+.mpair .right{border-color:var(--ok);background:var(--ok-soft)}
+.mpair .wrong{border-color:var(--err);background:var(--err-soft)}
+.mwords{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.mwords li{border:1px solid var(--line);border-radius:var(--r);padding:9px 13px}
+.mwords b{font-family:var(--display);font-weight:400;font-size:1.3rem;line-height:1.2;display:block}
+.mwords small{color:var(--muted);font-size:.9rem;display:block}
+.mwords .yes{border-color:var(--ok)}
+.mwords .wrong{border-color:var(--err)}
+.mscale{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:4px 0 2px}
+.mscale span{display:grid;gap:4px;font-size:.78rem;color:var(--muted);text-align:center}
+.mscale i{height:10px;border-radius:3px;background:var(--line);position:relative;overflow:hidden}
+.mscale i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--w,0%);background:var(--accent)}
+.mlev{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;padding:10px 0;border-top:1px solid var(--line)}
+.mlev b{font-variant-numeric:tabular-nums}
+.mlev small{grid-column:1/-1;color:var(--muted);font-size:.9rem}
 /* review view */
 .review{display:none;flex:1;min-height:0;overflow-y:auto;background:var(--paper)}
 body[data-view="review"] .review{display:block}
@@ -2596,7 +2617,7 @@ async function buildExport(){
   if (!fix && !$('#exDrill').checked && !gp && !lv){ toast('Pick at least one kind of card.'); return; }
   const pats = topPatterns(+$('#exTop').value);
   const drill = $('#exDrill').checked && pats.length > 0;
-  let cards = [].concat(fix ? fixCards(pats, hint).concat(missCards()) : [], gp ? gapCards(hint) : [], lv ? lessonCards().concat(playCards(), hearCards()) : []);
+  let cards = [].concat(fix ? fixCards(pats, hint).concat(missCards()) : [], gp ? gapCards(hint) : [], lv ? lessonCards().concat(playCards(), hearCards(), moreCards()) : []);
   if (!cards.length && !drill){ toast('Nothing to export for these choices yet. Answer a few questions or do a lesson first.'); return; }
   const btn = $('#exBuild'); btn.disabled = true;
   renderPreview(cards, drill ? 'Claude is writing practice sentences…' : '');
@@ -2685,7 +2706,7 @@ function mergeReview(a, b){
 }
 // Every card there is, mixed so that mistakes, words and lessons alternate.
 function reviewCards(){
-  const lists = [fixCards(topPatterns(999), false), missCards(), gapCards(false), playCards(), hearCards(), lessonCards()], out = new Map();
+  const lists = [fixCards(topPatterns(999), false), missCards(), gapCards(false), playCards(), hearCards(), moreCards(), lessonCards()], out = new Map();
   for (let i = 0; lists.some(l => i < l.length); i++) lists.forEach(l => { if (l[i] && !out.has(l[i].guid)) out.set(l[i].guid, l[i]); });
   return out;
 }
@@ -3198,7 +3219,7 @@ document.addEventListener('click', async e => {
 // Same code in every version of the page; tests/practice.test.mjs checks that. It builds on the role-play and the exercises.
 // Listening: a text the learner only hears, tells in their own words, then reads and repeats sentence by sentence.
 // Telling it again: the same story three times in less and less time. Practice page: what is next today, and what changed this week.
-// acts.l, acts.t: listening texts and stories, newest last; acts.days: day -> [exercises, listening texts, stories] finished
+// acts.l, acts.t: listening texts and stories, newest last; acts.m: see "more practice"; acts.days: day -> [exercises, listening texts, stories, more] finished
 const TELL_TIMES = [120, 90, 60]; // seconds a round
 const HEAR = [ // key, title en / es, tease en / es, what Claude writes
   ['voice','A voice message','Un mensaje de voz','A friend has something to tell you.','Alguien tiene algo que contarte.','a rambling but clear voice message from a friend with news, a small problem and a request'],
@@ -3214,17 +3235,17 @@ const TELLS = [
 ].map(([key, en, es]) => ({ key, en, es }));
 let act = null, actTop = 0, actPlay = 0, actHint = false, hubPage = '', tellDraft = ''; // act: { k:'l' or 't', x: the item }; hubPage: '', 'l' or 't'
 
-function emptyActs(){ return { l:[], t:[], days:{}, upd:0 }; }
+function emptyActs(){ return { l:[], t:[], m:[], days:{}, upd:0 }; }
 function saveActs(lang){
-  const a = data[lang].acts; a.upd = now(); a.l = a.l.slice(-12); a.t = a.t.slice(-20);
+  const a = data[lang].acts; a.upd = now(); a.l = a.l.slice(-12); a.t = a.t.slice(-20); a.m = a.m.slice(-40);
   Object.keys(a.days).sort().slice(0, -90).forEach(k => delete a.days[k]); persist('acts-' + lang, a);
 }
 function mergeActs(a, b){
   const join = (x, y, n) => { const by = new Map(); (y || []).concat(x || []).forEach(i => { const o = by.get(i.id); if (!o || (i.upd || 0) > (o.upd || 0)) by.set(i.id, i); }); return [...by.values()].sort((p,q) => p.at - q.at).slice(-n); };
-  const days = clone(b.days || {}); Object.entries(a.days || {}).forEach(([k, v]) => { days[k] = (days[k] || [0, 0, 0]).map((n, i) => Math.max(n, v[i] || 0)); });
-  return { l:join(a.l, b.l, 12), t:join(a.t, b.t, 20), days, upd:Math.max(a.upd || 0, b.upd || 0) };
+  const days = clone(b.days || {}); Object.entries(a.days || {}).forEach(([k, v]) => { const o = days[k] || []; days[k] = Array.from({ length:Math.max(v.length, o.length) }, (_, i) => Math.max(o[i] || 0, v[i] || 0)); });
+  return { l:join(a.l, b.l, 12), t:join(a.t, b.t, 20), m:join(a.m, b.m, 40), days, upd:Math.max(a.upd || 0, b.upd || 0) };
 }
-function markDay(i){ const d = D().acts.days, k = dayKey(now()); d[k] = d[k] || [0, 0, 0]; d[k][i]++; saveActs(S.lang); }
+function markDay(i){ const d = D().acts.days, k = dayKey(now()); d[k] = d[k] || [0, 0, 0]; d[k][i] = (d[k][i] || 0) + 1; saveActs(S.lang); }
 const canHear = () => !!tts && !ttsOff;
 function hush(){ actPlay = 0; if (tts){ try{ tts.stop(); }catch(e){} } }
 // Reads one or more lines; a second speaker gets another voice.
@@ -3414,20 +3435,21 @@ function tellHTML(x){
 }
 // The clock of the running round; called every second while the microphone is on
 function actTick(){
-  const c = $('#actClock'); if (!c || !act || act.k !== 't') return;
+  moreTick(); const c = $('#actClock'); if (!c || !act || act.k !== 't') return;
   const run = recDur + (recTimer ? now() - recStart : 0), left = TELL_TIMES[act.x.rounds.length] - Math.floor(run / 1000);
   c.classList.toggle('out', left <= 0); c.textContent = left > 0 ? mmss(left) : pick2('Finish your sentence', 'Termina la frase');
 }
-const actHTML = () => act.k === 'l' ? hearHTML(act.x) : tellHTML(act.x);
+const actHTML = () => MORE[act.k] ? MORE[act.k].html(act.x) : act.k === 'l' ? hearHTML(act.x) : tellHTML(act.x);
 function actAnswer(text, typed){
   if (recTimer) stopTimer(); // typing without a microphone
   const secs = Math.round(recDur / 1000), x = act.x; recDur = 0;
+  if (MORE[act.k]) return MORE[act.k].ask(x) ? MORE[act.k].answer(x, text, typed, secs) : null;
   if (act.k === 't') return x.phase === 'go' ? tellAnswer(text, typed, secs) : null;
   if (x.phase === 'echo') return echoAnswer(text);
   if (x.phase === 'tell') return hearAnswer(text, typed);
 }
 function afterAct(){
-  if (act){ const p = act.x.phase; document.body.dataset.drill = (p === 'tell' && (canHear() || act.x.hid)) || p === 'go' || (p === 'echo' && !act.x.echo[act.x.i]) ? 'ask' : 'read'; $('#thread').scrollTop = actTop; autoGrow(); actTick(); }
+  if (act){ const p = act.x.phase; document.body.dataset.drill = (MORE[act.k] ? MORE[act.k].ask(act.x) : (p === 'tell' && (canHear() || act.x.hid)) || p === 'go' || (p === 'echo' && !act.x.echo[act.x.i])) ? 'ask' : 'read'; $('#thread').scrollTop = actTop; autoGrow(); actTick(); }
   const b = $('#hubBtn'), pl = todayPlan(); b.disabled = busy; b.textContent = pick2('Practise', 'Practicar') + (pl.length ? ` · ${pl.filter(s => s.done).length}/${pl.length}` : '');
   if (document.body.dataset.view === 'hub') renderHub();
 }
@@ -3435,12 +3457,12 @@ function afterAct(){
 // the practice page
 function todayPlan(){
   const dk = dayKey(now()), d = D().acts.days[dk] || [0, 0, 0], rv = D().review.days[dk] || [0, 0], p = reviewPlan(), turns = (D().stats.days[dk] || { turns:0 }).turns;
-  const mix = drillMix().length, played = D().plays.items.some(x => x.done && dayKey(x.upd) === dk && D().convo.some(t => t.play === x.id && t.r === 'm')), sp = [['talk', pick2('Talk', 'Conversar'), pick2('Five answers in the conversation', 'Cinco respuestas en la conversación'), 10], ['tell', pick2('Tell it three times', 'Cuéntalo tres veces'), pick2('The same story, faster each time', 'La misma historia, cada vez más rápido'), 8], ['play', pick2('Role-play', 'Juego de rol'), pick2('Get what you want by talking', 'Consigue lo que quieres hablando'), 10]][dnum(now()) % 3];
+  const mix = drillMix().length, played = D().plays.items.some(x => x.done && dayKey(x.upd) === dk && D().convo.some(t => t.play === x.id && t.r === 'm')), sp = [['talk', pick2('Talk', 'Conversar'), pick2('Five answers in the conversation', 'Cinco respuestas en la conversación'), 10], ['tell', pick2('Tell it three times', 'Cuéntalo tres veces'), pick2('The same story, faster each time', 'La misma historia, cada vez más rápido'), 8], ['play', pick2('Role-play', 'Juego de rol'), pick2('Get what you want by talking', 'Consigue lo que quieres hablando'), 10], ['quick', pick2('Quick replies', 'Respuestas rápidas'), pick2('Eight moments, answered at once', 'Ocho momentos, respondidos al instante'), 5]].concat(wordPool().length >= 3 ? [['words', pick2('Words in use', 'Palabras en uso'), pick2('A little story with words you collected', 'Una historia corta con palabras que has reunido'), 5]] : []).map((x, i, a) => a[dnum(now()) % a.length])[0];
   const out = [];
   if (p.cards.size) out.push({ go:'review', t:pick2('Review', 'Repasar'), s: p.queue.length ? pick2(`${p.queue.length} ${p.queue.length === 1 ? 'card is' : 'cards are'} waiting`, `${p.queue.length} ${p.queue.length === 1 ? 'tarjeta espera' : 'tarjetas esperan'}`) : pick2('Nothing left for today', 'Nada pendiente por hoy'), m:Math.max(1, Math.round(p.queue.length / 4)), done:!p.queue.length || (rv[0] >= 15 && p.queue.length < 5) });
   if (mix || d[0]) out.push({ go:'drill', t:pick2('Exercise', 'Ejercicio'), s: d[0] || !mix ? pick2('Done', 'Hecho') : drillMix().map(x => x.label).join(' · '), m:5, done:!!d[0] });
   out.push({ go:'hear', t: canHear() || !capsDone ? pick2('Listen', 'Escuchar') : pick2('Read and retell', 'Leer y contar'), s:pick2('One short text, then tell it yourself', 'Un texto corto, y luego lo cuentas tú'), m:7, done:!!d[1] });
-  out.push({ go:sp[0], t:sp[1], s:sp[2], m:sp[3], done: turns >= 5 || !!d[2] || played });
+  out.push({ go:sp[0], t:sp[1], s:sp[2], m:sp[3], done: turns >= 5 || !!d[2] || !!d[3] || played });
   return out;
 }
 const daysDone = () => { const s = new Set(Object.keys(D().acts.days)); Object.entries(D().stats.days).forEach(([k, v]) => { if (v.turns) s.add(k); }); Object.entries(D().review.days).forEach(([k, v]) => { if (v[0]) s.add(k); }); return s; };
@@ -3482,16 +3504,24 @@ function renderHub(){
       ${old.length ? `<h3>${pick2('Told before', 'Ya contadas')}</h3><div class="plgrid">${old.map(x => { const a = wpm(x.rounds[0]), b = wpm(x.rounds[x.rounds.length - 1]); return card(`data-tellold="${esc(x.id)}"`, x.topic, when(x.at), x.rounds.length < 3 ? pick2(`${x.rounds.length} of 3 rounds`, `${x.rounds.length} de 3 rondas`) : a && b ? pick2(`${a} to ${b} words a minute`, `De ${a} a ${b} palabras por minuto`) : ''); }).join('')}</div>` : ''}`;
     return;
   }
+  if (hubPage === 's' || hubPage === 'c'){ box.innerHTML = morePage(hubPage, (t, p) => `<div class="plhd"><div><h2>${t}</h2><p>${p}</p></div>${back('data-hub="1"', pick2('Back', 'Volver'))}</div>`, card); return; }
+  const pool = wordPool().length, lastCheck = finished('c').slice(-1)[0];
   const plan = todayPlan(), next = plan.findIndex(s => !s.done), n = streak(), done = daysDone(), due = drillList().filter(p => p.due).length;
   box.innerHTML = `<div class="plhd"><div><h2>${next < 0 ? pick2('That’s it for today', 'Listo por hoy') : pick2('Today', 'Hoy')}</h2><p>${next < 0 ? pick2('Everything done. Whatever you do now is extra.', 'Todo hecho. Lo que hagas ahora es un extra.') : pick2(`About ${plan.filter(s => !s.done).reduce((a, s) => a + s.m, 0)} minutes, in any order.`, `Unos ${plan.filter(s => !s.done).reduce((a, s) => a + s.m, 0)} minutos, en el orden que quieras.`)}</p></div>${back('id="hubBack"', pick2('Back', 'Volver'))}</div>
     <ol class="hplan">${plan.map((s, i) => `<li class="${s.done ? 'done' : i === next ? 'next' : ''}"><button data-plan="${s.go}" ${dis}><i aria-hidden="true">${s.done ? '✓' : ''}</i><span><b>${s.t}${s.done ? `<span class="sr"> (${pick2('done', 'hecho')})</span>` : ''}</b><small>${esc(s.s)}</small></span><em>${s.done ? '' : s.m + ' min'}</em></button></li>`).join('')}</ol>
     <div class="hweek"><p>${n > 1 ? pick2(`${n} days in a row`, `${n} días seguidos`) : n === 1 ? pick2('Day one. Tomorrow makes two.', 'Primer día. Mañana serán dos.') : pick2('Start a row today.', 'Empieza hoy una racha.')}</p><div class="hdays" aria-hidden="true">${[6, 5, 4, 3, 2, 1, 0].map(i => `<span class="${done.has(dayKey(dayBack(i))) ? 'on' : ''} ${i ? '' : 'now'}"><i></i>${new Date(dayBack(i)).toLocaleDateString(inSpanish() ? 'es' : 'en', { weekday:'narrow' })}</span>`).join('')}</div></div>
     ${weekHTML()}
-    <h3>${pick2('Everything you can do', 'Todo lo que puedes hacer')}</h3><div class="plgrid">
-      ${card('data-drills="1" id="drillsBtn"', pick2('Exercises', 'Ejercicios'), pick2('Your own mistakes, said right', 'Tus propios errores, bien dichos'), due ? pick2(`${due} due`, due === 1 ? 'Toca 1' : `Tocan ${due}`) : '')}
-      ${card('data-hubpage="l" id="hearBtn"', pick2('Listening', 'Escuchar'), pick2('Hear it, tell it, repeat it', 'Óyelo, cuéntalo, repítelo'))}
-      ${card('data-hubpage="t" id="tellBtn"', pick2('Tell it three times', 'Cuéntalo tres veces'), pick2('For talking without stopping', 'Para hablar sin pararte'))}
+    <h3>${pick2('Speaking', 'Hablar')}</h3><div class="plgrid">
+      ${card('data-more="q" id="quickBtn"', pick2('Quick replies', 'Respuestas rápidas'), pick2('Answer before you can translate', 'Responde antes de poder traducir'))}
       ${card('data-plays="1" id="playsBtn"', pick2('Role-play', 'Juego de rol'), pick2('Situations with something at stake', 'Situaciones en las que te juegas algo'))}
+      ${card('data-hubpage="t" id="tellBtn"', pick2('Tell it three times', 'Cuéntalo tres veces'), pick2('For talking without stopping', 'Para hablar sin pararte'))}
+      ${card('data-hubpage="c" id="checkBtn"', pick2('Speaking check', 'Prueba oral'), lastCheck ? pick2(`Last estimate: ${lastCheck.res.overall}`, `Última estimación: ${lastCheck.res.overall}`) : pick2('Where you are, and what comes next', 'Dónde estás y qué viene después'), checkDue() ? pick2('Worth doing now', 'Buen momento para hacerla') : '')}</div>
+    <h3>${pick2('Ear and sound', 'Oído y sonido')}</h3><div class="plgrid">
+      ${card('data-hubpage="l" id="hearBtn"', pick2('Listening', 'Escuchar'), pick2('Hear it, tell it, repeat it', 'Óyelo, cuéntalo, repítelo'))}
+      ${card('data-hubpage="s" id="soundsBtn"', pick2('Sounds', 'Sonidos'), soundSets().slice(0, 2).map(s => wordOf(s.p[0][0]) + ' / ' + wordOf(s.p[0][3])).join(', '))}</div>
+    <h3>${pick2('Words and structures', 'Palabras y estructuras')}</h3><div class="plgrid">
+      ${card('data-drills="1" id="drillsBtn"', pick2('Exercises', 'Ejercicios'), pick2('Your own mistakes, said right', 'Tus propios errores, bien dichos'), due ? pick2(`${due} due`, due === 1 ? 'Toca 1' : `Tocan ${due}`) : '')}
+      ${card(`data-more="w" id="wordsBtn" ${pool < 3 ? 'disabled' : ''}`, pick2('Words in use', 'Palabras en uso'), pool < 3 ? pick2('Opens once you have collected three words', 'Se abre cuando hayas reunido tres palabras') : pick2('A little story with words you collected', 'Una historia corta con palabras que has reunido'), pool < 3 ? '' : pick2(`${pool} waiting to be used`, `${pool} por usar`))}
       ${card('data-learn="1" id="learnBtn"', pick2('A new lesson', 'Una lección nueva'), pick2('New words and structures in a scene', 'Palabras y estructuras nuevas en una escena'))}</div>`;
 }
 function openHub(page){ if (busy) return; leaveDrill(); hubPage = page || ''; setView('hub'); renderAll(); $('#hubView').scrollTop = 0; }
@@ -3501,6 +3531,8 @@ function goPlan(go){
   else if (go === 'hear') openHub('l');
   else if (go === 'tell') openHub('t');
   else if (go === 'play') openPlays();
+  else if (go === 'quick') startQuick();
+  else if (go === 'words') startWords();
   else { setView('convo'); const c = D().convo, last = c[c.length - 1]; if (!last || last.r !== 't') askQuestion(!c.length); }
 }
 document.addEventListener('click', async e => {
@@ -3531,10 +3563,277 @@ document.addEventListener('click', async e => {
   else if (b.id === 'tellRetry') tellEnd(x);
 });
 // Without a microphone here (the phone app), people dictate with their keyboard: the clock starts with the first word.
-$('#input').addEventListener('input', () => { if (act && act.k === 't' && act.x.phase === 'go' && !dict && !recTimer && !busy) startTimer(); });
+$('#input').addEventListener('input', () => { if (act && (act.k === 't' || act.k === 'c') && act.x.phase === 'go' && !dict && !recTimer && !busy) startTimer(); });
 $('#hubView').addEventListener('input', e => { if (e.target.id === 'tellText') tellDraft = e.target.value; });
 $('#hubView').addEventListener('submit', e => { e.preventDefault(); const own = tellDraft.trim(); if (own) startTell('own', own); else $('#tellText').focus(); });
 // ---------- end of practice ----------
+
+// ---------- more practice ----------
+// Same code in every version of the page; tests/more.test.mjs checks that. Four more activities on the practice page:
+// s: pairs of similar sounds, heard and said; q: quick replies; w: a story with words the learner collected; c: a speaking check.
+// acts.m holds them, newest last. A word may list other spellings that sound the same: "tout|toux|tous", the first is shown.
+const SOUNDS = {
+  it: [
+    { key:'double', en:'One consonant or two', es:'Una consonante o dos', ten:'Hold the double one: stop for a moment, then let go. The vowel before it gets short.', tes:'Alarga la doble: para un instante y suelta. La vocal anterior se acorta.', say:'Ho detto {}.',
+      p:[['pala','shovel','pala','palla','ball','pelota'],['nono','ninth','noveno','nonno','grandfather','abuelo'],['capello','a hair','un pelo','cappello','hat','sombrero'],['sete','thirst','sed','sette','seven','siete'],['casa','house','casa','cassa','till','caja'],['copia','copy','copia','coppia','couple','pareja'],['note','notes','notas','notte','night','noche'],['tono','tone','tono','tonno','tuna','atún'],['polo','pole','polo','pollo','chicken','pollo'],['rosa','pink','rosa','rossa','red','roja']] },
+    { key:'glgn', en:'gli and gn', es:'gli y gn', ten:'The middle of the tongue lies flat against the roof of the mouth; the tip stays down.', tes:'El centro de la lengua se apoya en el paladar; la punta queda abajo.', say:'Ho detto {}.',
+      p:[['figlia','daughter','hija','fila','queue','fila'],['paglia','straw','paja','palla','ball','pelota'],['foglia','leaf','hoja','folla','crowd','multitud'],['moglie','wife','esposa','molle','soft','blando'],['campagna','countryside','campo','campana','bell','campana'],['sogno','dream','sueño','sonno','sleep','ganas de dormir']] },
+    { key:'ci', en:'ci and chi, gi and ghi', es:'ci y chi, gi y ghi', ten:'Before e and i, a plain c sounds like “ch” in church. The h makes it hard, like k.', tes:'Ante e, i, la c sola suena como “ch”. La h la hace dura, como k.', say:'Ho detto {}.',
+      p:[['amici','friends','amigos','amiche','friends (women)','amigas'],['bacio','kiss','beso','baco','worm','gusano'],['giro','tour','vuelta','ghiro','dormouse','lirón'],['ci','us, there','nos, ahí','chi','who','quién']] },
+    { key:'stress', en:'Where the weight falls', es:'Dónde cae el acento', ten:'With an accent the last vowel is short and strong. Without it, the weight is earlier.', tes:'Con tilde, la última vocal es corta y fuerte. Sin tilde, el peso va antes.', say:'Ho detto {}.',
+      p:[['parlo','I speak','hablo','parlò','spoke (he, she)','habló'],['meta','goal','meta','metà','half','mitad'],['faro','lighthouse','faro','farò','I will do','haré'],['casino','mess','lío','casinò','casino','casino'],['canto','I sing','canto','cantò','sang (he, she)','cantó']] },
+    { key:'ending', en:'The last vowel', es:'La última vocal', ten:'Italian endings are never swallowed: give o, a, e and i their full sound.', tes:'Las terminaciones italianas nunca se tragan: pronuncia enteras o, a, e, i.', say:'Ho detto {}.',
+      p:[['libro','book','libro','libri','books','libros'],['notte','night','noche','notti','nights','noches'],['parlo','I speak','hablo','parla','speaks','habla'],['casa','house','casa','case','houses','casas'],['bello','beautiful (m.)','bello','bella','beautiful (f.)','bella']] }
+  ],
+  fr: [
+    { key:'u', en:'u and ou', es:'u y ou', ten:'Say “ee”, keep the tongue there and round the lips: that is u. For ou the tongue moves back.', tes:'Di “i”, no muevas la lengua y redondea los labios: eso es u. Para ou, la lengua va hacia atrás.', say:'J’ai dit {}.',
+      p:[['rue|rues','street','calle','roue|roues','wheel','rueda'],['tu|tue|tues','you','tú','tout|toux|tous','everything','todo'],['dessus','on top','encima','dessous','underneath','debajo'],['vu|vue|vues','seen','visto','vous','you (polite)','usted'],['pur|pure','pure','puro','pour','for','para'],['bu|bue|but','drunk (past of boire)','bebido','bout|boue|bous','end, tip','punta, final']] },
+    { key:'nasal', en:'in, an, on', es:'in, an, on', ten:'The air goes through the nose and no n is heard. in: lips spread; an: mouth open; on: lips round.', tes:'El aire sale por la nariz y no se oye la n. in: labios estirados; an: boca abierta; on: labios redondos.', say:'J’ai dit {}.',
+      p:[['vin|vingt|vain|vins','wine','vino','vent|van|vend|vends|vents','wind','viento'],['bain|bains','bath','baño','banc|bancs|ban','bench','banco'],['blanc|blancs','white','blanco','blond|blonds','blond','rubio'],['sang|cent|sans|cents','blood','sangre','son|sont|sons','sound','sonido'],['temps|tant|tend','time','tiempo','ton|thon|tons','tone','tono'],['pain|pin|pains|peint','bread','pan','pont|ponts|pond','bridge','puente'],['lent|lents','slow','lento','long|longs','long','largo']] },
+    { key:'open', en:'Nasal or not', es:'Nasal o no', ten:'With -ne the n comes back and the vowel is no longer nasal.', tes:'Con -ne vuelve a oírse la n y la vocal deja de ser nasal.', say:'J’ai dit {}.',
+      p:[['bon|bons','good (m.)','bueno','bonne|bonnes','good (f.)','buena'],['italien|italiens','Italian (m.)','italiano','italienne|italiennes','Italian (f.)','italiana'],['plein|pleins','full (m.)','lleno','pleine|pleines','full (f.)','llena'],['an|en|ans','year','año','âne|Anne|ânes','donkey','burro']] },
+    { key:'sz', en:'s and z', es:'s y z', ten:'One s between vowels buzzes like z; ss never does.', tes:'Una s entre vocales vibra como un zumbido; la ss, nunca.', say:'J’ai dit {}.',
+      p:[['poisson|poissons','fish','pescado','poison|poisons','poison','veneno'],['dessert|desserts','dessert','postre','désert|déserts','desert','desierto'],['coussin|coussins','cushion','cojín','cousin|cousins','cousin','primo'],['ils sont','they are','son','ils ont','they have','tienen']] },
+    { key:'e', en:'je and j’ai, le and les', es:'je y j’ai, le y les', ten:'This one vowel decides between now and then, one and many. é: smile; e: lips slightly round.', tes:'Esta vocal decide entre ahora y antes, uno y muchos. é: sonríe; e: labios algo redondeados.', say:'{}.',
+      p:[['je dis|je dit','I say','digo','j’ai dit|j’ai dis','I said','dije'],['je fais|je fait','I do','hago','j’ai fait|j’ai fais','I did','hice'],['je finis|je fini','I finish','termino','j’ai fini|j’ai finis','I finished','terminé'],['le livre','the book','el libro','les livres|les livre','the books','los libros'],['le jour','the day','el día','les jours','the days','los días']] }
+  ],
+  es: [
+    { key:'rr', en:'r and rr', es:'r y rr', ten:'One r is a single tap of the tongue, rr is several.', tes:'La r es un solo golpe de lengua; la rr, varios.', say:'He dicho {}.',
+      p:[['pero','but','conjunción','perro','dog','animal'],['caro','expensive','de precio alto','carro','cart','vehículo'],['coro','choir','grupo que canta','corro','I run','de correr'],['cero','zero','número','cerro','hill','colina']] },
+    { key:'stress', en:'Where the weight falls', es:'Dónde cae el acento', ten:'The accent mark shows the strong syllable. It changes the person and the time.', tes:'La tilde marca la sílaba fuerte. Cambia la persona y el tiempo.', say:'He dicho {}.',
+      p:[['hablo','I speak','yo, ahora','habló','spoke (he, she)','él, antes'],['compro','I buy','yo, ahora','compró','bought (he, she)','él, antes'],['papa','potato','patata','papá','dad','padre'],['esta','this (f.)','esta de aquí','está','is','de estar']] }
+  ]
+};
+const STALL = { it:['Allora…', 'Beh, guarda…', 'Dunque, vediamo…', 'Diciamo che…'], fr:['Alors…', 'Eh bien…', 'En fait…', 'Disons que…'], es:['Pues…', 'Bueno, a ver…', 'Es que…', 'Digamos que…'] }; // ways to win a second
+const CHECKS = [ // three tasks each: describe, tell, argue
+  [['Describe the place where you are right now, and what someone would notice first.','Describe el lugar donde estás ahora y qué es lo primero que se nota.'],['Tell about a day when your plan didn’t work out. What happened, in order?','Cuenta un día en que tu plan no salió. ¿Qué pasó, paso a paso?'],['Should people be able to work from wherever they like? Give your opinion, and the best argument against it.','¿Debería poder trabajar cada uno desde donde quiera? Da tu opinión y el mejor argumento en contra.']],
+  [['Describe a person you see often: how they look, how they move, what they are like.','Describe a una persona que ves a menudo: cómo es, cómo se mueve, qué carácter tiene.'],['Tell about a journey you still remember. How did it begin, how did it end?','Cuenta un viaje que todavía recuerdas. ¿Cómo empezó y cómo acabó?'],['Would your city be better without cars? Say what you think, and what would be lost.','¿Sería mejor tu ciudad sin coches? Di lo que piensas y qué se perdería.']],
+  [['Describe an object you would never give away.','Describe un objeto que nunca regalarías.'],['Tell about a mistake that turned out well in the end.','Cuenta un error que al final salió bien.'],['Is it better to plan a trip or to just go? Defend one side, then answer the other.','¿Es mejor planear un viaje o salir sin más? Defiende una postura y responde a la otra.']]
+];
+const LEVELS = ['A1','A2','B1','B2','C1','C2'], levelNum = s => { const i = LEVELS.indexOf(String(s || '').slice(0, 2).toUpperCase()); return i < 0 ? 0 : i + (String(s).includes('+') ? 1.5 : 1); };
+const mine = k => D().acts.m.filter(x => x.k === k), finished = k => mine(k).filter(x => x.done);
+const wordOf = s => s.split('|')[0];
+const hubBtn = () => `<button class="btn" data-hub="1" ${busy ? 'disabled' : ''}>${pick2('Practice page', 'Página de práctica')}</button>`;
+const pageHead = (k, t) => `<div class="phead"><span>${k}</span><h3>${esc(t)}</h3></div>`;
+function finishMore(x){ if (!x.done){ x.done = true; D().acts.m.push(x); D().acts.m = [...new Map(D().acts.m.map(y => [y.id, y])).values()]; markDay(3); } }
+
+// sounds
+const soundSets = () => SOUNDS[S.lang] || [], soundSet = k => soundSets().find(s => s.key === k);
+const pairOf = (s, i, side) => { const p = s.p[i], o = side * 3; return { all:p[o].split('|'), w:wordOf(p[o]), m:pick2(p[o + 1], p[o + 2]) }; };
+function startSounds(key){
+  const s = soundSet(key); if (!s || busy || !(canHear() || dict)) return; leavePlay();
+  const mix = a => a.map(v => [Math.random(), v]).sort((x,y) => x[0] - y[0]).map(v => v[1]), ids = mix(s.p.map((_, i) => i)), items = [];
+  const add = (mode, n) => { for (let i = 0; i < n; i++) items.push({ mode, i:ids[i % ids.length], side:Math.random() < .5 ? 0 : 1, got:null }); };
+  if (canHear()) add('hear', dict ? 5 : 8); if (dict) add('say', canHear() ? 5 : 8);
+  openAct('s', { k:'s', id:'S' + now().toString(36), at:now(), key, items, n:0, phase:'go' }); soundPlay();
+}
+const sayFrame = (s, w) => s.say.replace('{}', w).replace(/^./, c => c.toUpperCase());
+function soundPlay(side){ const x = act.x, it = x.items[x.n], s = soundSet(x.key); if (it && (side != null || it.mode === 'hear')) readLines('snd' + (side == null ? '' : side), [{ s:'A', text:sayFrame(s, pairOf(s, it.i, side == null ? it.side : side).w) }], Number(S.rate)); }
+const inText = (t, all) => all.some(w => (' ' + normAns(t) + ' ').includes(' ' + normAns(w) + ' '));
+function soundSaid(x, text){
+  const it = x.items[x.n], s = soundSet(x.key); it.said = text; const a = inText(text, pairOf(s, it.i, it.side).all), b = inText(text, pairOf(s, it.i, 1 - it.side).all);
+  if (a === b && !it.again){ it.again = true; keepAct(); return; } // neither or both: one more try
+  it.got = a && !b ? 1 : 0; it.other = b && !a; keepAct();
+}
+function soundsHTML(x){
+  const s = soundSet(x.key); if (!s) return '';
+  const sc = m => { const l = x.items.filter(i => i.mode === m); return l.length ? `<div class="mlev"><span>${m === 'hear' ? pick2('Heard the difference', 'Oíste la diferencia') : pick2('Made the difference', 'Hiciste la diferencia')}</span><b>${l.filter(i => i.got).length}/${l.length}</b></div>` : ''; };
+  if (x.phase === 'end'){
+    const bad = x.items.filter(i => !i.got);
+    return `<div class="play">${pageHead(pick2('Sounds', 'Sonidos') + ' · ' + esc(pick2(s.en, s.es)), pick2(`${x.items.length - bad.length} of ${x.items.length} right`, `${x.items.length - bad.length} de ${x.items.length} bien`))}${sc('hear')}${sc('say')}
+      ${bad.length ? `<h4>${pick2('Listen to these again', 'Vuelve a escuchar estas')}</h4><ul class="pphr">${[...new Set(bad.map(b => b.i))].map(i => `<li>${[0, 1].map(d => { const w = pairOf(s, i, d); return `<b class="tl" lang="${S.lang}">${esc(w.w)}</b>${sayBtn(sayFrame(s, w.w))}`; }).join(' ')}</li>`).join('')}</ul>` : ''}
+      <p class="pwhy">${esc(pick2(s.ten, s.tes))}</p><div class="dacts"><button class="btn primary" data-sound="${s.key}">${pick2('Another round', 'Otra ronda')}</button><button class="btn" data-hubpage="s">${pick2('Other sounds', 'Otros sonidos')}</button>${hubBtn()}</div></div>`;
+  }
+  const it = x.items[x.n], w = [0, 1].map(d => pairOf(s, it.i, d)), me = w[it.side], ot = w[1 - it.side], done = it.got !== null, hear = it.mode === 'hear';
+  return `<div class="dtop"><span>${x.n + 1}/${x.items.length}</span><span class="rvbar"><i style="width:${(x.n / x.items.length * 100).toFixed(0)}%"></i></span>${hubBtn()}</div>
+    <div class="ditem"><p class="dask">${hear ? pick2('Which one do you hear?', '¿Cuál oyes?') : pick2('Say it so that it can’t be the other one', 'Dilo de modo que no pueda ser la otra')}</p>
+    ${hear ? `<div class="dacts">${playBtn('snd', pick2('Play again', 'Otra vez'))}</div><div class="mpair">${w.map((v, d) => `<button data-pick="${d}" ${done ? 'disabled' : ''} class="${done && d === it.side ? 'right' : done && d === it.pick ? 'wrong' : ''}"><b lang="${S.lang}">${esc(v.w)}</b><small>${esc(v.m)}</small></button>`).join('')}</div>`
+      : `<p class="dprompt" lang="${S.lang}">${esc(sayFrame(s, me.w))}</p><p class="dsaid">${esc(me.m)} · ${pick2('not', 'no')} <span lang="${S.lang}">${esc(ot.w)}</span> (${esc(ot.m)})</p>${it.again && !done ? `<p class="dsaid" role="status">${pick2('Understood: ', 'Se entendió: ')}“${esc(it.said)}”. ${pick2('Say it once more.', 'Dilo otra vez.')}</p>` : ''}`}
+    ${done ? `<div class="dres" aria-live="polite"><p class="dverd ${it.got ? 'ok' : 'no'}">${it.got ? '✓ ' + pick2('Right', 'Bien') : hear ? pick2('It was ', 'Era ') + esc(me.w) : it.other ? pick2('That came across as ', 'Se entendió ') + esc(ot.w) : pick2('It wasn’t clear', 'No quedó claro')}</p>${it.got ? '' : `<p>${esc(pick2(s.ten, s.tes))}</p>`}${canHear() ? `<div class="dacts">${w.map((v, d) => playBtn('snd' + d, esc(v.w))).join('')}</div>` : ''}<div class="dacts"><button class="btn primary" id="soundNext">${pick2('Next', 'Siguiente')}</button></div></div>` : !hear ? `<div class="dacts">${canHear() ? playBtn('snd' + it.side, pick2('Hear it first', 'Oírlo antes')) : ''}<button class="btn" id="soundSkip">${pick2('Skip', 'Saltar')}</button></div>` : ''}</div>`;
+}
+function soundNext(){ const x = act.x; x.n++; if (x.n >= x.items.length){ x.phase = 'end'; finishMore(x); } keepAct(true); if (x.phase === 'go') soundPlay(); }
+
+// quick replies
+let qFrom = 0, qTimer = null; // when the learner may begin to speak
+function quickPrompt(){
+  const Ln = L().label, E = S.expl, old = mine('q').slice(-3).flatMap(x => x.items.map(i => '"' + i.line + '"')).slice(-16).join(', ');
+  return `Write 8 tiny everyday moments for a learner of ${Ln} at CEFR level ${S.level} who wants to react without thinking long. In each, someone says ONE natural spoken sentence in ${Ln} to them and waits for an answer: an invitation they can't accept, a compliment, a complaint, a favour, bad news, a wrong assumption, small talk in the lift, a question from a stranger… Mix formal and informal, easy and hard. No yes-or-no quiz questions, nothing that needs special knowledge, suitable for everyone.${old ? ` Different from: ${old}.` : ''}
+Reply with JSON only: {"items":[{"scene":"who and where, in ${E}, max 9 words","line":"what they say, in ${Ln}, max 15 words","gloss":"translation into ${E}"}]}`;
+}
+async function startQuick(){
+  if (busy) return; if (listening || wantListening) await stopRecording(); leavePlay(); setView('convo');
+  const x = await actBusy(pick2('Thinking of a few moments…', 'Pensando en algunos momentos…'), async () => {
+    const v = await askJSON(quickPrompt()), items = (Array.isArray(v.items) ? v.items : []).filter(i => i && i.line).slice(0, 8).map(i => ({ scene:String(i.scene || ''), line:String(i.line), gloss:String(i.gloss || ''), said:'', rt:0 }));
+    if (items.length < 3) throw { message: pick2('That came back incomplete. Try again.', 'Llegó incompleto. Inténtalo de nuevo.') };
+    return { k:'q', id:'Q' + now().toString(36), at:now(), items, n:0, phase:'intro' };
+  });
+  if (x) openAct('q', x); else renderAll();
+}
+function quickShow(){
+  const x = act.x, it = x.items[x.n]; qFrom = 0; clearInterval(qTimer); qTimer = setInterval(quickTick, 250);
+  const go = () => { if (act && act.x === x && x.items[x.n] === it && !qFrom){ qFrom = now(); quickTick(); } };
+  if (!canHear()){ go(); return; }
+  const me = actPlay = 'q'; Promise.resolve().then(() => tts.speak(it.line, { language:L().tts, voice:S.voice, rate:Number(S.rate) })).catch(() => {}).finally(() => { if (actPlay === me) actPlay = 0; go(); });
+}
+function quickTick(){
+  if (!act || act.k !== 'q' || act.x.phase !== 'go'){ clearInterval(qTimer); return; }
+  const c = $('#quickClock'), it = act.x.items[act.x.n]; if (!c || it.rt || !qFrom) return;
+  const left = 6 - Math.floor((now() - qFrom) / 1000); c.classList.toggle('out', left <= 0); c.textContent = left > 0 ? left : pick2('Say anything', 'Di algo');
+}
+// The moment the answer begins: the microphone or the first key
+function quickBegins(){ if (act && act.k === 'q' && act.x.phase === 'go' && !busy){ const it = act.x.items[act.x.n]; if (!it.rt) it.rt = Math.max(.1, Math.round((now() - (qFrom || now())) / 100) / 10); } }
+function quickAnswer(x, text, typed){
+  const it = x.items[x.n]; it.said = text; x.typed = typed; x.n++;
+  if (x.n < x.items.length){ keepAct(true); quickShow(); } else { x.phase = 'end'; keepAct(true); return quickJudge(x); }
+}
+function quickJudgePrompt(x){
+  const Ln = L().label, E = S.expl;
+  return `A learner of ${Ln} (CEFR ${S.level}) answered short everyday remarks on the spot. Judge what a person there would feel on hearing it: does it fit, is it polite enough, does it sound alive?
+${x.items.map((i, n) => `${n + 1}. (${i.scene}) "${i.line}" - Learner: ${i.said ? `"""${i.said}"""` : '(no answer)'}`).join('\n')}
+
+"fit": "good" = works well, "ok" = understood but flat, odd or too direct, "off" = misunderstood, rude or no answer. "better": what a quick native would say, short and spoken, in ${Ln}, always given. Then ${fixNote(x.typed)} "original" must come from the learner's answers.
+Reply with JSON only:
+{"headline":"one specific sentence in ${E}","items":[{"n":1,"fit":"good|ok|off","better":"","why":"max 12 words in ${E}"}],
+${fixFields()}}
+"natural_version" is always "".`;
+}
+async function quickJudge(x){
+  const v = await actBusy(pick2('Looking at your answers…', 'Mirando tus respuestas…'), () => askJSON(quickJudgePrompt(x)));
+  if (v && Array.isArray(v.items)){
+    v.items.forEach(r => { const it = x.items[Number(r && r.n) - 1]; if (it){ it.fit = ['good','ok','off'].includes(r.fit) ? r.fit : 'ok'; it.better = String(r.better || ''); it.why = String(r.why || ''); } });
+    x.headline = String(v.headline || ''); const said = x.items.filter(i => i.said).map(i => /[.!?…]$/.test(i.said) ? i.said : i.said + '.').join(' '); if (said) x.turn = actTurn(said, x.typed, Object.assign(v, { natural_version:'' })); finishMore(x);
+  }
+  if (act && act.x === x) keepAct(true); else renderAll();
+}
+function quickHTML(x){
+  if (x.phase === 'intro') return `<div class="play">${pageHead(pick2('Quick replies', 'Respuestas rápidas'), pick2(`${x.items.length} moments, no time to translate`, `${x.items.length} momentos, sin tiempo de traducir`))}<p class="pwhy">${pick2('Someone says something, you answer at once. Short is fine, and mistakes wait until the end. If nothing comes, win a second:', 'Alguien te dice algo y respondes enseguida. Puede ser corto, y los errores esperan al final. Si no te sale nada, gana un segundo:')}</p><ul class="achips" style="margin-top:12px" lang="${S.lang}">${(STALL[S.lang] || []).map(s => `<li>${esc(s)}</li>`).join('')}</ul><div class="dacts"><button class="btn primary" id="quickGo">${pick2('Start', 'Empezar')}</button>${hubBtn()}</div></div>`;
+  if (x.phase === 'go'){ const it = x.items[x.n];
+    return `<div class="dtop"><span>${x.n + 1}/${x.items.length}</span><span class="rvbar"><i style="width:${(x.n / x.items.length * 100).toFixed(0)}%"></i></span>${hubBtn()}</div><div class="ditem"><p class="dask">${esc(it.scene)}</p><p class="dprompt" lang="${S.lang}">${esc(it.line)}</p><details><summary>${pick2('Show translation', 'Ver traducción')}</summary><p>${esc(it.gloss)}</p></details><p class="aclock" id="quickClock" role="timer">6</p><ul class="achips" lang="${S.lang}">${(STALL[S.lang] || []).map(s => `<li>${esc(s)}</li>`).join('')}</ul><div class="dacts"><button class="btn" id="quickSkip">${pick2('Nothing comes', 'No me sale')}</button></div></div>`; }
+  const rts = x.items.filter(i => i.rt && i.said), avg = rts.length ? (rts.reduce((a, i) => a + i.rt, 0) / rts.length).toFixed(1) : '', last = finished('q').filter(y => y.id !== x.id && y.at < x.at).slice(-1)[0], lr = last ? last.items.filter(i => i.rt && i.said) : [], la = lr.length ? (lr.reduce((a, i) => a + i.rt, 0) / lr.length).toFixed(1) : '';
+  return `<div class="play">${pageHead(pick2('Quick replies', 'Respuestas rápidas'), x.headline || pick2('Done', 'Listo'))}${avg ? `<div class="mlev" style="border:0;padding-top:0"><span>${pick2('Until you started, on average', 'Hasta empezar, de media')}</span><b>${avg} s</b>${la ? `<small>${pick2(`Last time: ${la} s`, `La última vez: ${la} s`)}</small>` : ''}</div>` : ''}
+    ${!x.done ? (busy ? `<p class="pwhy" role="status">${esc(busyLabel)}</p>` : `<div class="dacts"><button class="btn primary" id="quickRetry">${pick2('Check my answers', 'Revisar mis respuestas')}</button></div>`) : ''}
+    ${x.items.map(i => `<div class="pup"><p class="pwhy">${esc(i.scene)}</p><p class="tl" lang="${S.lang}">${esc(i.line)}</p><p class="psaid" lang="${S.lang}">${i.fit === 'good' ? '✓ ' : ''}${esc(i.said || '–')}</p>${i.better ? `<p class="tl" lang="${S.lang}">${esc(i.better)} ${sayBtn(i.better)}</p>` : ''}${i.why ? `<p class="pwhy">${esc(i.why)}</p>` : ''}</div>`).join('')}
+    ${x.turn && x.turn.fb.corrections.length ? `<h4>${pick2('The language', 'La lengua')}</h4>${meHTML(x.turn, 'act')}` : ''}<div class="dacts">${x.done ? `<button class="btn primary" data-more="q">${pick2('Eight more', 'Otros ocho')}</button>` : ''}${hubBtn()}</div></div>`;
+}
+
+// words in use: collected words that have not been used yet
+function wordPool(){
+  const out = new Map(), add = (term, meaning, example) => { const k = lemKey(term); if (k && meaning && !out.has(k) && !isKnown(term)) out.set(k, { term, meaning, example:example || '' }); };
+  toAddList().forEach(a => add(a.word, a.meaning, a.example)); D().acts.l.filter(x => x.done).forEach(x => x.words.forEach(w => add(w.term, w.meaning, w.example))); D().plays.items.filter(p => p.done).forEach(p => p.phrases.forEach(w => add(w.term, w.meaning, w.example)));
+  const used = new Set(finished('w').flatMap(x => x.words.filter(w => w.got === 'yes').map(w => lemKey(w.term)))), recent = new Set(mine('w').slice(-2).flatMap(x => x.words.map(w => lemKey(w.term))));
+  const l = [...out].filter(([k]) => !used.has(k)); return l.filter(([k]) => !recent.has(k)).concat(l.filter(([k]) => recent.has(k))).map(e => e[1]);
+}
+function startWords(){ const w = wordPool().slice(0, 4); if (busy || w.length < 3) return; leavePlay(); openAct('w', { k:'w', id:'W' + now().toString(36), at:now(), words:w.map(x => ({ ...x, got:'' })), round:1, phase:'go' }); }
+async function wordsAnswer(x, text, typed){
+  const Ln = L().label, v = await actBusy(pick2('Looking for your words…', 'Buscando tus palabras…'), () => askJSON(`A learner of ${Ln} (CEFR ${S.level}) had to tell something using these new words${x.round === 2 ? ', this time from memory' : ''}: ${x.words.map((w, i) => `${i + 1}: "${w.term}" (${w.meaning})`).join('; ')}.
+They said: """${text}"""
+For each word: "yes" if they used it, in any form, with the right meaning and in a natural combination; "wrong" if they used it but it does not fit; "no" if it is missing. Then ${fixNote(typed)}
+Reply with JSON only:
+{"words":[{"n":1,"got":"yes|wrong|no","note":"only for wrong: max 15 words in ${S.expl}"}],"model":"the same little story told naturally in 2 to 4 sentences with all the words, in ${Ln}",
+${fixFields()}}`));
+  if (!act || act.x !== x) return; if (!v || !Array.isArray(v.words)){ renderThread(); $('#input').value = text; autoGrow(); spokeThis = !typed; return; }
+  const gaps = D().stats.gaps || {}, lem = Array.isArray(v.lemmas) ? v.lemmas.map(String) : [];
+  v.words.forEach(r => { const w = x.words[Number(r && r.n) - 1]; if (!w) return; w.got = ['yes','wrong'].includes(r.got) ? r.got : 'no'; w.note = String(r.note || ''); if (w.got === 'yes'){ lem.push(w.term); const g = gaps[slug(w.term)]; if (g){ g.used = (g.used || 0) + 1; g.lastUsed = now(); } } });
+  x.model = String(v.model || ''); x.turn = actTurn(text, typed, Object.assign(v, { lemmas:lem })); x.phase = 'end'; finishMore(x); keepAct(true);
+}
+function wordsHTML(x){
+  const n = x.words.filter(w => w.got === 'yes').length;
+  if (x.phase === 'go') return `<div class="play">${pageHead(pick2('Words in use', 'Palabras en uso'), x.round === 2 ? pick2('Again, from memory', 'Otra vez, de memoria') : pick2('One little story, all of these', 'Una historia corta con todas'))}<ul class="mwords">${x.words.map(w => x.round === 2 ? `<li><small>${esc(w.meaning)}</small></li>` : `<li><b lang="${S.lang}">${esc(w.term)} ${sayBtn(w.term)}</b><small>${esc(w.meaning)}</small>${w.example ? `<small lang="${S.lang}">${esc(w.example)}</small>` : ''}</li>`).join('')}</ul><p class="pwhy" style="margin-top:12px">${pick2('True or made up, a few sentences are enough. The order is up to you.', 'Real o inventada, bastan unas frases. El orden lo eliges tú.')}</p>${busy ? `<p class="pwhy" role="status">${esc(busyLabel)}</p>` : ''}<div class="dacts">${hubBtn()}</div></div>`;
+  return `<div class="play">${pageHead(pick2('Words in use', 'Palabras en uso'), pick2(`${n} of ${x.words.length} landed`, `${n} de ${x.words.length} bien usadas`))}<ul class="mwords">${x.words.map(w => `<li class="${w.got}"><b lang="${S.lang}">${w.got === 'yes' ? '✓ ' : ''}${esc(w.term)}</b><small>${esc(w.note || w.meaning)}</small></li>`).join('')}</ul>
+    ${x.model ? `<h4>${pick2('How it could sound', 'Así podría sonar')}</h4><p class="tl" lang="${S.lang}">${esc(x.model)} ${sayBtn(x.model)}</p>` : ''}${x.turn ? `<h4>${pick2('What you said', 'Lo que dijiste')}</h4>${meHTML(x.turn, 'act')}` : ''}
+    <div class="dacts">${x.round === 1 ? `<button class="btn primary" id="wordsAgain">${pick2('Again, from memory', 'Otra vez, de memoria')}</button>` : ''}${wordPool().length >= 3 ? `<button class="btn" data-more="w">${pick2('Other words', 'Otras palabras')}</button>` : ''}${hubBtn()}</div></div>`;
+}
+
+// speaking check
+function startCheck(){ if (busy) return; leavePlay(); const x = { k:'c', id:'C' + now().toString(36), at:now(), upd:now(), set:mine('c').length % CHECKS.length, tasks:[], phase:'go' }; D().acts.m.push(x); saveActs(S.lang); openAct('c', x); }
+const checkTask = (x, i) => pick2(...CHECKS[x.set][i]);
+async function checkAnswer(x, text, typed, secs){
+  x.tasks.push({ text, typed, w:countWords(text), s: typed && dict ? 0 : secs }); if (x.tasks.length < 3){ keepAct(true); return; }
+  x.phase = 'end'; keepAct(true); await checkJudge(x);
+}
+function checkPrompt(x){
+  const Ln = L().label, E = S.expl, typed = x.tasks.some(t => t.typed);
+  return `You are an experienced, strict but fair oral examiner for ${Ln}. Estimate the speaking level on the CEFR scale from three answers. Judge only what is there: short or simple answers can't show a high level, and mistakes typical of a level do not pull it down. Do not flatter.
+${x.tasks.map((t, i) => `Task ${i + 1}: ${CHECKS[x.set][i][0]}\nAnswer (${t.w} words${t.s ? `, ${t.s} seconds` : ''}): """${t.text}"""`).join('\n')}
+
+Levels: one of A1, A1+, A2, A2+, B1, B1+, B2, B2+, C1, C1+, C2. Pronunciation can't be judged from a transcript; leave it out. Then ${fixNote(typed)} "original" must come from the answers.
+Reply with JSON only:
+{"overall":"B1+","summary":"two honest sentences in ${E}",
+"range":{"level":"","why":"evidence, quoting them, max 25 words in ${E}"},"accuracy":{"level":"","why":""},"fluency":{"level":"","why":""},"coherence":{"level":"","why":""},
+"strong":["something they do well, in ${E}"],"next":["the 2 or 3 things that would lift them to the next level, concrete, in ${E}"],
+${fixFields()}}
+"natural_version" is always "".`;
+}
+async function checkJudge(x){
+  const v = await actBusy(pick2('Listening to all three again…', 'Repasando las tres respuestas…'), () => askJSON(checkPrompt(x)));
+  if (v && levelNum(v.overall)){
+    const part = p => ({ level: levelNum((p || {}).level) ? String(p.level) : '', why:String((p || {}).why || '') }), list = a => (Array.isArray(a) ? a : []).map(String).filter(Boolean).slice(0, 3);
+    x.res = { overall:String(v.overall), summary:String(v.summary || ''), range:part(v.range), accuracy:part(v.accuracy), fluency:part(v.fluency), coherence:part(v.coherence), strong:list(v.strong), next:list(v.next) };
+    x.turn = actTurn(x.tasks.map(t => t.text).join(' … '), x.tasks.some(t => t.typed), Object.assign(v, { natural_version:'' })); finishMore(x);
+  }
+  if (act && act.x === x) keepAct(true); else { saveActs(S.lang); renderAll(); }
+}
+const scaleHTML = lv => { const n = levelNum(lv); return `<div class="mscale" role="img" aria-label="${esc(lv)}">${LEVELS.map((l, i) => `<span><i style="--w:${n >= i + 1 ? (i + 1 === Math.floor(n) && n % 1 === 0 ? 50 : 100) : 0}%"></i>${l}</span>`).join('')}</div>`; };
+function checkHTML(x){
+  const n = x.tasks.length, sub = pick2('Speaking check', 'Prueba oral');
+  if (x.phase === 'go') return `<div class="play">${pageHead(`${sub} · ${n + 1}/3`, checkTask(x, n))}<p class="aclock" id="moreClock" role="timer">0:00</p><p class="pwhy">${pick2('Take a minute or more. The longer you talk, the better the estimate. There is no help and no correction until the end.', 'Tómate un minuto o más. Cuanto más hables, mejor la estimación. No hay ayuda ni correcciones hasta el final.')}</p><div class="dacts">${hubBtn()}</div></div>`;
+  const r = x.res, prev = finished('c').filter(y => y.id !== x.id && y.at < x.at).slice(-1)[0];
+  if (!r) return `<div class="play">${pageHead(sub, pick2('All three are in', 'Ya están las tres'))}${busy ? `<p class="pwhy" role="status">${esc(busyLabel)}</p>` : `<div class="dacts"><button class="btn primary" id="checkRetry">${pick2('Get the estimate', 'Ver la estimación')}</button>${hubBtn()}</div>`}</div>`;
+  const base = r.overall.slice(0, 2).toUpperCase(), can = [...$('#level').options].some(o => o.value === base) && base !== S.level;
+  return `<div class="play">${pageHead(`${sub} · ${new Date(x.at).toLocaleDateString(inSpanish() ? 'es' : undefined, { day:'numeric', month:'long' })}`, pick2(`About ${r.overall}`, `Alrededor de ${r.overall}`))}${scaleHTML(r.overall)}<p class="pwhy" style="margin:12px 0">${esc(r.summary)}</p>
+    ${[['range','Range','Variedad'],['accuracy','Accuracy','Corrección'],['fluency','Flow','Fluidez'],['coherence','Thread','Hilo']].map(([k, a, b]) => r[k].level ? `<div class="mlev"><span>${pick2(a, b)}</span><b>${esc(r[k].level)}</b><small>${esc(r[k].why)}</small></div>` : '').join('')}
+    ${prev ? `<div class="mlev"><span>${pick2('The time before', 'La vez anterior')}</span><b>${esc(prev.res.overall)}</b><small>${new Date(prev.at).toLocaleDateString(inSpanish() ? 'es' : undefined, { day:'numeric', month:'long' })}</small></div>` : ''}
+    ${r.strong.length ? `<h4>${pick2('What carries you', 'Lo que te sostiene')}</h4><ul class="pphr">${r.strong.map(s => `<li>${esc(s)}</li>`).join('')}</ul>` : ''}${r.next.length ? `<h4>${pick2('What would lift you', 'Lo que te haría subir')}</h4><ul class="pphr">${r.next.map(s => `<li>${esc(s)}</li>`).join('')}</ul>` : ''}
+    <p class="pwhy" style="margin-top:14px">${pick2('An estimate from three answers, not an exam. Your pronunciation isn’t in it.', 'Una estimación a partir de tres respuestas, no un examen. No incluye tu pronunciación.')}</p>
+    ${can ? `<div class="dacts"><button class="btn" id="checkLevel" data-lv="${base}">${pick2(`Set my level to ${base}`, `Poner mi nivel en ${base}`)}</button></div>` : ''}
+    ${x.turn ? `<h4>${pick2('What you said', 'Lo que dijiste')}</h4>${meHTML(x.turn, 'act')}` : ''}<div class="dacts">${hubBtn()}</div></div>`;
+}
+
+// What the practice page and the card on screen need to know about each kind
+const MORE = {
+  s: { html:soundsHTML, answer:soundSaid, ask:x => x.phase === 'go' && x.items[x.n].mode === 'say' && x.items[x.n].got === null },
+  q: { html:quickHTML, answer:quickAnswer, ask:x => x.phase === 'go' },
+  w: { html:wordsHTML, answer:wordsAnswer, ask:x => x.phase === 'go' },
+  c: { html:checkHTML, answer:checkAnswer, ask:x => x.phase === 'go' }
+};
+function moreTick(){ const c = $('#moreClock'); if (c) c.textContent = mmss(Math.floor((recDur + (recTimer ? now() - recStart : 0)) / 1000)); }
+// Better answers and sound pairs are worth keeping: the replies go to the review and the Anki export.
+function moreCards(){
+  const out = [];
+  finished('q').forEach(x => x.items.filter(i => i.better && i.fit !== 'good').forEach(i => out.push({ kind:pick2('Quick reply', 'Respuesta rápida'), front:`<small>${esc(i.scene)}:</small><br>${esc(i.line)}`, back:`<b>${esc(i.better)}</b>${i.why ? `<br><br><small>${esc(i.why)}</small>` : ''}`,
+    tags:['parlami', 'parlami::' + S.lang, 'parlami::reply'], guid:'parlami-' + S.lang + '-q' + fnv(i.line), say:i.better })));
+  return out;
+}
+function morePage(page, head, card){
+  if (page === 's'){
+    const best = k => finished('s').filter(x => x.key === k).slice(-1)[0], off = !canHear() && !dict;
+    return head(pick2('Sounds', 'Sonidos'), pick2('Two words that differ in one sound. First tell them apart, then say them so that nobody mixes them up.', 'Dos palabras que se distinguen por un sonido. Primero diferéncialas, luego dilas sin que nadie las confunda.')) + (off ? `<p class="pwhy" style="margin-top:18px">${pick2('This needs a voice or a microphone, and there is neither in this view. Open the page in Chrome.', 'Esto necesita voz o micrófono, y en esta vista no hay ninguno. Abre la página en Chrome.')}</p>` : '') +
+      `<div class="plgrid" style="margin-top:20px">${soundSets().map(s => { const b = best(s.key); return card(`data-sound="${s.key}" ${off ? 'disabled' : ''}`, pick2(s.en, s.es), s.p.slice(0, 3).map(p => `${wordOf(p[0])} / ${wordOf(p[3])}`).join(', '), b ? pick2(`Last time ${b.items.filter(i => i.got).length} of ${b.items.length}`, `La última vez, ${b.items.filter(i => i.got).length} de ${b.items.length}`) : ''); }).join('')}</div>`;
+  }
+  const l = mine('c').slice().reverse();
+  return head(pick2('Speaking check', 'Prueba oral'), pick2('Three questions without help, about five minutes. Afterwards you get an estimate of your level, with the reasons.', 'Tres preguntas sin ayuda, unos cinco minutos. Después recibes una estimación de tu nivel, con los motivos.')) + `<div class="dacts" style="margin-top:20px"><button class="btn primary" id="checkStart" ${busy ? 'disabled' : ''}>${pick2('Start the check', 'Empezar la prueba')}</button></div>
+    ${l.length ? `<h3>${pick2('So far', 'Hasta ahora')}</h3><div class="plgrid">${l.map(x => card(`data-checkold="${esc(x.id)}"`, x.res ? x.res.overall : pick2('Not finished', 'Sin terminar'), new Date(x.at).toLocaleDateString(inSpanish() ? 'es' : undefined, { day:'numeric', month:'long', year:'numeric' }), '')).join('')}</div>` : ''}`;
+}
+const checkDue = () => { const l = finished('c').slice(-1)[0]; return l ? now() - l.at > 28 * 864e5 : D().stats.totals.turns >= 10; };
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset, x = act && act.x;
+  if (b.id === 'mic') return quickBegins();
+  if (d.more === 'q') startQuick(); else if (d.more === 'w') startWords(); else if (d.sound) startSounds(d.sound);
+  else if (b.id === 'checkStart') startCheck();
+  else if (d.checkold){ const y = mine('c').find(i => i.id === d.checkold); if (y && !busy) openAct('c', y); }
+  else if (!x || busy) return;
+  else if (d.pick){ const it = x.items[x.n]; if (it.got === null){ it.pick = Number(d.pick); it.got = it.pick === it.side ? 1 : 0; keepAct(); const f = $('#soundNext'); if (f) f.focus({ preventScroll:true }); } }
+  else if (b.id === 'soundNext') soundNext();
+  else if (b.id === 'soundSkip'){ if (listening || wantListening) await stopRecording(); x.items[x.n].got = 0; soundNext(); }
+  else if (b.id === 'quickGo'){ x.phase = 'go'; keepAct(true); quickShow(); }
+  else if (b.id === 'quickSkip'){ if (listening || wantListening) await stopRecording(); $('#input').value = ''; x.items[x.n].rt = 0; quickAnswer(x, '', x.typed !== false); }
+  else if (b.id === 'quickRetry') quickJudge(x);
+  else if (b.id === 'wordsAgain') openAct('w', { k:'w', id:'W' + now().toString(36), at:now(), words:x.words.map(w => ({ term:w.term, meaning:w.meaning, example:w.example, got:'' })), round:2, phase:'go' });
+  else if (b.id === 'checkRetry') checkJudge(x);
+  else if (b.id === 'checkLevel'){ S.level = d.lv; saveSettings(); renderAll(); toast(pick2(`The conversation is now at ${d.lv}.`, `La conversación pasa a ${d.lv}.`)); }
+}, true);
+$('#input').addEventListener('input', quickBegins);
+// ---------- end of more practice ----------
 
 // ---------- boot ----------
 loadLocal('fr'); loadDraft(); applyLang();

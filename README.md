@@ -14,6 +14,10 @@ A speaking partner for practising Italian and French (*Parlami* / *Parle-moi*). 
 - **Exercises.** Short sentences to say out loud, written for the patterns you get wrong: change a sentence, say one, answer a question. Missed ones come back at the end and go into the review. A pattern returns after 1, 3, 7, 16 or 35 days, or at once if the mistake shows up in conversation again, and you see how often it happened in free speech before and since.
 - **Listening.** A short text you only hear. You tell it in your own words, see what you understood and missed, then repeat it sentence by sentence and see which words came through. Where there is no voice, you read it once and then it disappears.
 - **Tell it three times.** The same story in two minutes, one and a half, one. Corrections and sharper wordings come after the first round; at the end you see your words a minute and what you fixed.
+- **Sounds.** Pairs such as *pala / palla* or *vent / vin*: first tell them apart, then say them and see which one was understood.
+- **Quick replies.** Eight everyday moments to answer at once. You see how long you took to begin and what a quick native would have said.
+- **Words in use.** Words you collected but never used, put into a little story; then again from memory.
+- **Speaking check.** Three questions without help and an estimate of your level, with reasons, to compare over the months.
 - **Practice page.** What is next today, days in a row, this week against the week before, and mistakes that have gone quiet.
 - **Review.** The same material as flashcards inside the page: your mistakes, the words you talked around and your lesson vocabulary, up to ten new cards a day, repeated at growing intervals (1, 3, 7, 16 days and so on). It needs no Anki, no computer and no call to Claude.
 - **Anki export.** Cards from your real mistakes, practice sentences for your weak patterns, missing words and lesson vocabulary.
